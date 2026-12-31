@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Runs one job (scenario x agent x repetition) end to end and stores its evidence."""
 
 from __future__ import annotations

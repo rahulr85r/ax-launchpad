@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 // Typed client for the AX Launchpad control-plane API (docs/API.md).
 // Types mirror src/axlaunchpad/models.py.
 

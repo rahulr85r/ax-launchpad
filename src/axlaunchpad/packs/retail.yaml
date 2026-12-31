@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # AX Launchpad industry pack: retail / e-commerce.
 # Generic scenarios for any online store. Site-specific values come from facts:
 # copy examples/facts/demoshop.facts.yaml and replace the values with your own catalogue and test orders.

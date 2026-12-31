@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """A browser agent for any LLM (open-weight via Ollama, or API models) that reads the page's
 interactive elements and text, then picks one action at a time as JSON.
 

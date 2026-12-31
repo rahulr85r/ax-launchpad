@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """End to end: orchestrator -> worker -> real Chromium -> DemoBank -> checks -> scoring -> reports.
 
 Uses the scripted reference agent (no model access needed). Skips if Chromium is not installed.

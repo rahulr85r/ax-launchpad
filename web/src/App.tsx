@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useCallback, useEffect, useState } from "react";
 import { HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 name: release
 
 # Publishes to PyPI when a version tag (v0.1.0, v0.2.0, ...) is pushed, using PyPI trusted publishing:

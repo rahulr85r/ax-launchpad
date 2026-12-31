@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { Link } from "react-router-dom";
 import { useDocumentTitle } from "../hooks";
 import { PageHeader } from "../components/ui";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """CLI, onboarding and CI-integration fixes: init scaffold, exit codes, config errors, markup safety,
 signals, demo ports, the demo allowlist, the GitHub Action and examples."""
 

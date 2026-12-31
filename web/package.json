@@ -2,6 +2,8 @@
   "name": "ax-launchpad-web",
   "private": true,
   "version": "0.1.0",
+  "author": "Rahul R",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

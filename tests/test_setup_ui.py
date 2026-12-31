@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """First run in a real browser: setup link -> admin sign-in -> Server setup (keys, team) with no terminal."""
 
 from __future__ import annotations

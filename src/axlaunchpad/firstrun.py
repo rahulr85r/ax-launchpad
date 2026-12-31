@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """First run: the server has no admin yet, so whoever started it finishes setup in the browser.
 
 `axl serve` issues a one-time setup code (and opens the browser at the setup page when it can). The code

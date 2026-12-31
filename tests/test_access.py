@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Which sites a run may test, and how much it may do there: the header proof, admin attestation,
 strict mode, read-only runs on unverified sites and robots.txt (docs/PROTECTIONS.md)."""
 

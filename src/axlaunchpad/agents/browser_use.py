@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """browser-use (the open-source ``browser-use`` agent library, MIT) driving AX Launchpad's browser.
 
 browser-use 1.0 is "the model, a REPL and CDP": each step the model writes a Python cell that runs against Chrome over

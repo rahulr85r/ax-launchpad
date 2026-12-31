@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """DemoInsure — a fictional auto insurer for AX Launchpad demos."""
 
 from __future__ import annotations

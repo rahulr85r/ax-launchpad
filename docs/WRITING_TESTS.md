@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Writing tests
 
 A **suite** is one YAML file: a target, optional industry packs plus facts, your own scenarios, and

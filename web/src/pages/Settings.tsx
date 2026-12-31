@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useEffect, useRef, useState } from "react";
 import { apiSend, signInLink, type AgentInfo, type BudgetInfo, type Role, type Settings as SettingsT, type TokenInfo } from "../api";
 import { notifySettingsChanged, useAction, useApi, useCan, useDocumentTitle } from "../hooks";

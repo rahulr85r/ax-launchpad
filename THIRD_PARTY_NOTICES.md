@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Third-party notices
 
 AX Launchpad is licensed under Apache-2.0 (see `LICENSE`). The web control plane bundled in the

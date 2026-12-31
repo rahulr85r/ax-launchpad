@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Webhook alerts for scheduled runs (Slack/Teams-compatible JSON with a `text` field)."""
 
 from __future__ import annotations

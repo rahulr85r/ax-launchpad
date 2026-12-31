@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { Link, useParams } from "react-router-dom";
 import { type Pack, type PackSummary } from "../api";
 import { useApi, useCan, useDocumentTitle } from "../hooks";

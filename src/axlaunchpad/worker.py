@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Workers claim queued jobs from the database. Run them embedded in `axl serve`, as separate
 `axl worker` processes for scale, or inline for `axl run` (CI)."""
 

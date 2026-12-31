@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Regression tests for the engine fixes: element refs, browser evidence, dialogs, scope, CDP mode, Nova Act,
 message classification, the simulated customer, the worker loop and the job queue (no model calls)."""
 

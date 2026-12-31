@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Fictional demo sites: pages, flows, recorded state, and that every toggle changes the page as described."""
 
 from __future__ import annotations

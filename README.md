@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # AX Launchpad
 
 Created by [Rahul R](https://github.com/rahulr85r). Open source under Apache-2.0.

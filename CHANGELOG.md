@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Changelog
 
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -5,6 +10,17 @@ and the project uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor 
 we'll call out migrations).
 
 ## [Unreleased]
+
+### Changed
+
+- Every hand-written file now starts with an SPDX header naming its copyright holder (Rahul R) and its
+  license (Apache-2.0), and the built web app carries the same line.
+- The code of conduct now gives a private contact address: conduct@axlaunchpad.com.
+
+### Fixed
+
+- An empty database left over from the project's old name (`.atl/atl.db`) is no longer in the repository
+  or the source package. It held only default settings.
 
 ## [0.1.0] - 2026-12-31
 

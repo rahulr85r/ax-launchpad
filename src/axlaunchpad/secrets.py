@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Secret references: ``env://VAR``, ``file://path``, ``vault://mount/path#key`` or a literal.
 
 Resolved values are registered with the redactor so they never appear in evidence,

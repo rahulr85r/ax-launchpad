@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Text-only fetcher: how AI search crawlers and answer engines read your pages.
 
 No JavaScript, no forms, no login. It fetches the start page as plain HTML, can follow up to

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # Facts for the banking pack, filled in for the fictional DemoBank (http://localhost:8701).
 # To test your own bank: copy this file, keep the keys, and replace every value with what
 # your staging site shows for your test customer. Regex values are matched case-insensitively.

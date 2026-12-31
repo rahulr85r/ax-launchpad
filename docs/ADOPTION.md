@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Adopting AX Launchpad in your organisation
 
 A guide for the engineering or product lead who has to make this work: what to set up, who does

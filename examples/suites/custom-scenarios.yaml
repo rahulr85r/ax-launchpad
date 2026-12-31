@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # Writing your own scenarios — no pack required.
 #
 # This example targets the fictional DemoBank (start it with `axl demo`). Copy it, change the

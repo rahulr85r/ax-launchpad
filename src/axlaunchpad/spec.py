@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Test suite format: models, loading, pack inclusion and fact templating.
 
 A suite is YAML. It names a target, the agents to run, and scenarios written in plain

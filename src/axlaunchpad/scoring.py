@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Turns job results into the run summary: matrix, Agent Journey Score, issues, gate."""
 
 from __future__ import annotations

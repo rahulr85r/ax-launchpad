@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # AX Launchpad industry pack: retail banking.
 # Generic scenarios for any consumer bank. Everything site-specific comes from facts:
 # copy examples/facts/demobank.facts.yaml, replace the values with your own, and point a suite at it.

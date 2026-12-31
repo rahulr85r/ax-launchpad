@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Ready-made suites for the bundled demo sites (used by the web UI's "Try the demo" path)."""
 
 from __future__ import annotations

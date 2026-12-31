@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Redaction of secrets and common sensitive patterns from text evidence and judge input."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { apiBlob, type RunStatus, type JobStatus, type Severity } from "../api";
 

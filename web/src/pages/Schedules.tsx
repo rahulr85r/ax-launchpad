@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { apiSend, type Schedule, type SuiteListItem } from "../api";

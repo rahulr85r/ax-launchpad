@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # AX Launchpad server/worker configuration. Copy to axl.yaml (or point AXL_CONFIG at it).
 # Settings marked (runtime) only SEED a new database. After that the database is the source of truth
 # (changed in the UI, API or `axl settings set`). They are commented out below, showing the defaults:

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared executor for screenshot/coordinate ("computer use") agents on a Playwright page."""
 
 from __future__ import annotations

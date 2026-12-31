@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Cron schedules. Safe with several control-plane replicas: each due schedule is claimed with a
 conditional UPDATE (compare-and-set on next_run_at), so exactly one replica starts each run. The lease
 only keeps idle replicas from all scanning at once."""

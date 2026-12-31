@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 cff-version: 1.2.0
 message: "If you use AX Launchpad in your work, please cite it as below."
 type: software

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """`axl` — the AX Launchpad command line.
 
 Exit codes of `axl run` and `axl quickstart`: 0 gate passed, 1 gate failed, 2 could not measure

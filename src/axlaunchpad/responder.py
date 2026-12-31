@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """The simulated customer: answers agents' questions, performs login hand-offs, approves or
 denies confirmations — and records every exchange as evidence."""
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { type AgentInfo } from "../api";
 import { useApi, useDocumentTitle } from "../hooks";
 import { Badge, BaselineBadge, Empty, ErrorBox, ExperimentalBadge, Loading, PageHeader, Section, agentKindLabel } from "../components/ui";

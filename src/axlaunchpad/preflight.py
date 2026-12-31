@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """`axl preflight`: fast, deterministic checks of what an AI agent meets before it starts a journey.
 
 No model calls and no browser. It reads a handful of public files on one origin:

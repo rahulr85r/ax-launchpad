@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Security
 
 AX Launchpad points AI agents and a real browser at websites and stores what they see. Your

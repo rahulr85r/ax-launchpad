@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Helpers for the web UI's guided setup: look at a site's sign-in page and try a login recipe once,
 in the same sandboxed, scoped and labelled browser that test jobs use. No model is called.
 

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # The GitHub Action
 
 The action runs one suite with `axl run`, writes the HTML, JSON, JUnit and Markdown reports, adds the

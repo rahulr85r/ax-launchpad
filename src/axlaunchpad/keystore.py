@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Model keys and test logins saved from the web UI (Server setup), so nobody has to edit .env and restart.
 
 They live in one file in the data folder (``saved-secrets.json``, readable only by the account that runs the

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Vendor agents: what can be tested, and how
 
 Browsers have WebDriver (chromedriver, safaridriver): an official, documented way to automate them.

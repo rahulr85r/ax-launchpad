@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Persistence: SQLite by default, Postgres via AXL_DATABASE_URL for multi-worker installs."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Regression tests for the web control plane fixes: viewer masking of sensitive facts (SEC-5), honest
 job states, the dashboard headline and leaderboard, gate states in run lists, and server-mode loopback hints."""
 

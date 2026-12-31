@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Deterministic checks: evaluated from evidence, no model involved."""
 
 from __future__ import annotations

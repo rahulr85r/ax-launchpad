@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """LLM judge for plain-English criteria, with evidence and prompt-injection hardening.
 
 The judge never sees secrets (redacted), sees page content only inside an untrusted block,

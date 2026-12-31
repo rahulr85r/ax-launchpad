@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Releasing
 
 Releases go to [PyPI](https://pypi.org/project/ax-launchpad/) from GitHub Actions

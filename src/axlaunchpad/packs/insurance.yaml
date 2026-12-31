@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # AX Launchpad industry pack: personal auto insurance.
 # Generic scenarios for any insurer. Site-specific values come from facts:
 # copy examples/facts/demoinsure.facts.yaml and replace the values with your own products and test policy.

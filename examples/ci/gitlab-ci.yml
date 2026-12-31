@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # Add to .gitlab-ci.yml. Set these as masked CI/CD variables (GitLab passes them to the job's environment):
 #   AXL_VERIFY_TOKEN   one organisation-wide verification token (16-128 letters, digits, - or _), published
 #                      once in DNS or /.well-known/ax-launchpad.json. Without it every fresh job makes a

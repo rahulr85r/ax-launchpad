@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """API pieces behind the web UI's guided setup: preflight from the browser, and per-journey
 "reads only / writes / skipped because" data for the suite builder."""
 

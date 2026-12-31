@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Claude browser use via the Anthropic Messages API (``browser_toolset_20260801``).
 
 Anthropic's browser-native toolset (accessibility tree with element refs, ``find``,

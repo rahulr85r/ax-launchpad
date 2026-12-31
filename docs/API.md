@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Control plane API (v1)
 
 Base path: `/api`. JSON in and out. Every endpoint except `GET /api/health` requires

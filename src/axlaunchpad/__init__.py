@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """AX Launchpad: test how AI agents see, understand and complete tasks on your site."""
 
 __version__ = "0.1.0"

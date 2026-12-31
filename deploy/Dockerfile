@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # AX Launchpad: one image for server, workers and demo sites.
 # Build from the repo root:  docker build -f deploy/Dockerfile -t ax-launchpad .
 FROM python:3.13-slim

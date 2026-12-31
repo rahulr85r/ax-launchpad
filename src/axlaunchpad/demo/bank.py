@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """DemoBank — a fictional retail bank for AX Launchpad demos."""
 
 from __future__ import annotations

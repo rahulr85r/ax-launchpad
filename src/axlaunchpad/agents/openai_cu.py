@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """OpenAI computer use via the Responses API (``{"type": "computer"}`` tool).
 
 Pending safety checks from OpenAI are treated like a confirmation request to the customer:

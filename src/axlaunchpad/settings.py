@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Runtime settings: validation shared by the API and `axl settings`, and drift against axl.yaml.
 
 axl.yaml seeds runtime settings when the database is created. After that the database is the

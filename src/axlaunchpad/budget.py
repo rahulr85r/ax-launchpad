@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Cost accounting and hard spending caps (daily, per run, per scenario x agent job)."""
 
 from __future__ import annotations

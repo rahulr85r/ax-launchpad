@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Run lifecycle: validate -> authorise -> expand jobs -> (workers run them) -> finalise and report."""
 
 from __future__ import annotations

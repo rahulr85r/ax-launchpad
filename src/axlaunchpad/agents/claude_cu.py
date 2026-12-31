@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Claude computer use via the Anthropic Messages API (``computer_toolset_20260801``).
 
 The page viewport is the "display". Screenshots are returned at viewport size when that fits the

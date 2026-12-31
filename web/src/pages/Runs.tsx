@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { apiSend, isActive, isPending, type RunListItem, type RunStatus } from "../api";

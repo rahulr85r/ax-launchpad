@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Opt-in unredacted recordings (video, Playwright trace, HAR) and the read-only scope rule in the browser.
 
 Recordings: produced only when the suite asks and the admin allows; finalised within the bounded close (a page

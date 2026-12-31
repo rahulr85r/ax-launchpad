@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Vendor agent toolsets executed in our browser: member dispatch, scope and evidence (no model calls)."""
 
 from __future__ import annotations

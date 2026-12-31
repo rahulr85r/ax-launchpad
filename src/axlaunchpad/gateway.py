@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """One interface to text/vision LLM calls across providers (judge, DOM agent, fetcher).
 
 Model references look like ``anthropic:claude-opus-5-5``, ``openai:<model>``,

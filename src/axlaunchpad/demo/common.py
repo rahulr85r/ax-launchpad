@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared plumbing for the fictional demo sites (DemoBank, DemoShop, DemoInsure).
 
 Each site is a small server-rendered FastAPI app with in-memory state. "Toggles" switch

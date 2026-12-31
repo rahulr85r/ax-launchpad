@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { AUTHORISED_STATUSES, type AgentInfo, type Dashboard as DashboardData, type DashboardExcluded, type Target, isActive } from "../api";

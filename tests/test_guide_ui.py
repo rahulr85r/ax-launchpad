@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """The web UI's guided setup, driven in a real browser: the full-journeys path against DemoBank,
 from choosing the path to a saved suite, including finding the sign-in fields and testing sign-in."""
 

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # AX Launchpad
 
 > **Like Selenium, but the users are AI agents.** Test how AI agents see, understand and complete tasks on your site. Describe the tests in plain English, run them across many agents, and get a report backed by evidence.

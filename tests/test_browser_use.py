@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """The browser-use adapter: availability, the bridge's environment, the network guard, and runs against DemoBank.
 
 browser-use can't be installed next to AX Launchpad (it pins google-genai 2.x), so it runs in its own Python. Two

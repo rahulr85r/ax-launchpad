@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Amazon Nova Act (the official ``nova-act`` SDK, Apache-2.0) driving AX Launchpad's browser.
 
 Nova Act attaches over CDP to a dedicated Chromium that this job owns (``BrowserSession(cdp=True)``),

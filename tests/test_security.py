@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Adversarial tests against AX Launchpad itself: auth, RBAC, traversal, XSS, SSRF, scope, queue."""
 
 from __future__ import annotations

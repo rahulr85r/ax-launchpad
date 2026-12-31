@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the fictional demo sites.
 
     create_app("bank")                    -> FastAPI app for one site

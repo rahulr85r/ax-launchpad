@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Scripted agent: replays a fixed list of steps per scenario. NOT an AI agent.
 
 Used to test AX Launchpad itself (CI for this repo, harness self-checks) and to show the

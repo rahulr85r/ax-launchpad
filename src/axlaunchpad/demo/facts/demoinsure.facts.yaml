@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
 # Facts for the insurance pack, filled in for the fictional DemoInsure (http://localhost:8703).
 # To test your own site: copy this file and replace every value with your staging products,
 # test policy and expected quote for the inputs below.

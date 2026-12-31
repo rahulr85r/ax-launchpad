@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Model keys and test logins saved from Server setup (keystore.py): never shown back, safe names only."""
 
 from __future__ import annotations

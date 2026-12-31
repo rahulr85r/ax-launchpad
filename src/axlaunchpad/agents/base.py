@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Agent adapter interface. Every agent (API model, open-weight model, real product) plugs in here."""
 
 from __future__ import annotations

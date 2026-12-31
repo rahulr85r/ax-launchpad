@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Result data shapes shared by the runner, reports, API and UI."""
 
 from __future__ import annotations

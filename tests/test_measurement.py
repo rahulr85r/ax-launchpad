@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Measurement correctness: answer matching, request checks, the headline score, the CI gate and issues.
 
 Each test pins a defect found in the pre-launch review (ids in the test names' docstrings)."""

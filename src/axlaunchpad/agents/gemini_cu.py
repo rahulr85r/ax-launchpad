@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Gemini computer use via the Interactions API (``{"type": "computer_use", "environment": "browser"}``).
 
 Gemini returns coordinates on a normalised 0-999 grid; they are scaled to viewport pixels.

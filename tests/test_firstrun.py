@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """First run without a terminal: a one-time setup code becomes the first admin's sign-in (firstrun.py)."""
 
 from __future__ import annotations

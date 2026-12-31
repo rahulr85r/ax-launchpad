@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Rahul R
+// SPDX-License-Identifier: Apache-2.0
+
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { apiGet, type Me, type Role, can } from "./api";
 

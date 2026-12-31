@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Industry packs and example suites: they load, resolve, render every fact, and match the demo sites."""
 
 from __future__ import annotations

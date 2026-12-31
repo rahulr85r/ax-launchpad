@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Report writers: HTML (people), JSON (machines), JUnit XML (CI), Markdown (PRs / chat)."""
 
 from __future__ import annotations

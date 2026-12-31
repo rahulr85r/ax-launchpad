@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Rahul R
+# SPDX-License-Identifier: Apache-2.0
+
 """Which sites a run may test, and how much it may do there (see docs/PROTECTIONS.md).
 
 A target is authorised by ONE of:

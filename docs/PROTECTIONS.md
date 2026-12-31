@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Rahul R
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Protections: what they do, why they're there, how to change them
 
 AX Launchpad drives real browsers. On your own staging site it signs in with test accounts, fills
