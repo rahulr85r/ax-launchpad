@@ -1,0 +1,34 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+storage_state*.json
+
+# runtime data (database, evidence, reports)
+.axl/
+axl.yaml
+!examples/**/axl.yaml
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# node
+node_modules/
+web/dist/
+
+# os/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local writing drafts (not part of the project)
+article/

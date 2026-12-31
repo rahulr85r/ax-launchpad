@@ -1,0 +1,182 @@
+name: AX Launchpad
+description: Run an AX Launchpad suite in CI and gate the build on the Agent Journey Score.
+author: AX Launchpad contributors
+branding:
+  icon: check-circle
+  color: blue
+
+# Docs: docs/GITHUB_ACTION.md (inputs, outputs, exit codes, AXL_VERIFY_TOKEN, keeping a database for
+# regression checks, the Chromium sandbox). Works on Linux, macOS and Windows runners.
+
+inputs:
+  suite:
+    description: Path to the suite YAML file.
+    required: true
+  agents:
+    description: "Comma-separated agents to run (default: the suite's own list)."
+    required: false
+    default: ""
+  scenarios:
+    description: "Comma-separated scenario ids to run (default: all)."
+    required: false
+    default: ""
+  runs:
+    description: "Repetitions per scenario, 1-20 (default: the suite's)."
+    required: false
+    default: ""
+  fail-under:
+    description: "Fail below this Agent Journey Score, 0-100 (default: the suite's gate)."
+    required: false
+    default: ""
+  base-url:
+    description: "Run against another environment's origin, e.g. https://staging2.example.com (default: the suite's target)."
+    required: false
+    default: ""
+  facts:
+    description: "Facts file for that environment; its values win over the suite's (default: none)."
+    required: false
+    default: ""
+  output-dir:
+    description: Folder for the HTML report, evidence, JSON, JUnit and Markdown.
+    required: false
+    default: axl-report
+  package:
+    description: >-
+      Empty (default): install this action's own checkout with exactly the dependency versions in its
+      uv.lock. Or a pip requirement such as "ax-launchpad==0.1.0", installed with every dependency
+      constrained to that same lock (so it should match the action's version).
+    required: false
+    default: ""
+  python-version:
+    description: Python for the tool's own virtual environment (3.11-3.13).
+    required: false
+    default: "3.13"
+  browser-sandbox:
+    description: >-
+      Chromium's OS sandbox for the pages under test. "auto" (default) keeps it on and, where the runner
+      can't start it (GitHub-hosted Ubuntu restricts user namespaces), falls back with a warning. "true"
+      requires it; "false" turns it off.
+    required: false
+    default: auto
+
+outputs:
+  score:
+    description: The Agent Journey Score (0-100), empty if none could be computed.
+    value: ${{ steps.run.outputs.score }}
+  gate:
+    description: >-
+      "passed" (exit 0), "failed" (exit 1: the score or another threshold missed the gate) or
+      "could-not-measure" (exit 2: errors, nothing ran, budget hit, cancelled, or invalid input).
+    value: ${{ steps.run.outputs.gate }}
+  exit-code:
+    description: The exit code of `axl run` (0, 1 or 2).
+    value: ${{ steps.run.outputs.exit-code }}
+  report-dir:
+    description: Folder containing the reports.
+    value: ${{ inputs.output-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check the runner
+      shell: bash
+      run: |
+        case "$RUNNER_OS" in
+          Linux|macOS|Windows) ;;
+          *) echo "::error::AX Launchpad runs on Linux, macOS and Windows runners (this one is '$RUNNER_OS')"; exit 2 ;;
+        esac
+
+    # Pinned by commit: this step runs with the caller's environment, which holds model API keys.
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.11.15"
+        enable-cache: "false"
+        working-directory: ${{ github.action_path }}
+
+    - name: Install AX Launchpad
+      id: install
+      shell: bash
+      env:
+        PKG: ${{ inputs.package }}
+        ACTION_PATH: ${{ github.action_path }}
+        PY_VERSION: ${{ inputs.python-version }}
+        PYTHONUTF8: "1"
+      run: |
+        set -euo pipefail
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          tmp="$(cygpath -m "$RUNNER_TEMP")"; src="$(cygpath -m "$ACTION_PATH")"
+          venv="$tmp/axl-venv"; py="$venv/Scripts/python.exe"
+        else
+          tmp="$RUNNER_TEMP"; src="$ACTION_PATH"; venv="$tmp/axl-venv"; py="$venv/bin/python"
+        fi
+        if [ -z "$PKG" ]; then
+          # Exactly the versions in the action's lock file, no dev tools.
+          UV_PROJECT_ENVIRONMENT="$venv" uv sync --project "$src" --frozen --no-dev --no-editable --python "$PY_VERSION"
+        else
+          uv export --project "$src" --frozen --no-dev --no-emit-project --no-hashes -o "$tmp/axl-constraints.txt" >/dev/null
+          uv venv --clear --python "$PY_VERSION" "$venv"
+          uv pip install --python "$py" --constraints "$tmp/axl-constraints.txt" "$PKG"
+        fi
+        if [ "$RUNNER_OS" = "Linux" ]; then
+          "$py" -m playwright install --with-deps chromium
+        else
+          "$py" -m playwright install chromium
+        fi
+        echo "python=$py" >> "$GITHUB_OUTPUT"
+
+    - name: Run suite
+      id: run
+      shell: bash
+      env:
+        AXL_PY: ${{ steps.install.outputs.python }}
+        SUITE: ${{ inputs.suite }}
+        AGENTS: ${{ inputs.agents }}
+        SCENARIOS: ${{ inputs.scenarios }}
+        RUNS: ${{ inputs.runs }}
+        FAIL_UNDER: ${{ inputs.fail-under }}
+        BASE_URL: ${{ inputs.base-url }}
+        FACTS: ${{ inputs.facts }}
+        OUT: ${{ inputs.output-dir }}
+        SANDBOX: ${{ inputs.browser-sandbox }}
+        PYTHONUTF8: "1"
+      run: |
+        set +e  # GitHub runs bash with -e; axl's exit code is read below, not fatal here
+        set -uo pipefail
+        case "$SANDBOX" in
+          auto|"") ;;  # axl's default: sandbox on, with a logged fallback where the runner can't start it
+          true|false) export AXL_BROWSER_SANDBOX="$SANDBOX" ;;
+          *) echo "::error::browser-sandbox must be auto, true or false (got '$SANDBOX')"; exit 2 ;;
+        esac
+        mkdir -p "$OUT"
+        rm -f "$OUT/report.json" "$OUT/junit.xml" "$OUT/summary.md"  # never report an earlier run's results
+        args=(run "$SUITE" --yes --quiet --html "$OUT" --json "$OUT/report.json" --junit "$OUT/junit.xml" --md "$OUT/summary.md")
+        [ -n "$AGENTS" ] && args+=(--agents "$AGENTS")
+        [ -n "$SCENARIOS" ] && args+=(--scenarios "$SCENARIOS")
+        [ -n "$RUNS" ] && args+=(--runs "$RUNS")
+        [ -n "$FAIL_UNDER" ] && args+=(--fail-under "$FAIL_UNDER")
+        [ -n "$BASE_URL" ] && args+=(--base-url "$BASE_URL")
+        [ -n "$FACTS" ] && args+=(--facts "$FACTS")
+        "$AXL_PY" -m axlaunchpad.cli "${args[@]}"
+        code=$?
+        case "$code" in
+          0) gate=passed ;;
+          1) gate=failed ;;
+          *) gate=could-not-measure ;;
+        esac
+        score=""
+        if [ -f "$OUT/report.json" ]; then
+          score="$("$AXL_PY" - "$OUT/report.json" <<'PY'
+        import json, sys
+        with open(sys.argv[1], encoding="utf-8") as f:
+            s = json.load(f).get("summary") or {}
+        v = s.get("journey_score", s.get("readiness"))
+        print("" if v is None else v)
+        PY
+        )" || score=""
+        fi
+        { echo "score=$score"; echo "gate=$gate"; echo "exit-code=$code"; } >> "$GITHUB_OUTPUT"
+        [ -f "$OUT/summary.md" ] && cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$gate" = "could-not-measure" ]; then
+          echo "::error::AX Launchpad could not measure this run (exit $code); see the log above and $OUT."
+        fi
+        exit "$code"

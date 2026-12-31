@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AX Launchpad · {{ s.suite }} · run {{ s.run_id }}</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#111827;--muted:#5b6472;--line:#e5e7eb;--accent:#1d4ed8;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaed;--muted:#a3aab5;--line:#2a2f3a;--accent:#8ab4ff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 32px}
+main{max-width:1240px;margin:0 auto;padding:24px 32px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px}h3{font-size:16px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.score{font-size:52px;font-weight:700;line-height:1}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.warn{color:var(--warn)}
+.band-hi{color:#15803d}.band-good{color:#4d7c0f}.band-mid{color:#b45309}.band-low{color:#b91c1c}.band-none{color:#6b7280}
+@media (prefers-color-scheme:dark){.band-hi{color:#4ade80}.band-good{color:#a3e635}.band-mid{color:#fbbf24}.band-low{color:#f87171}.band-none{color:#a3aab5}}
+.banner{background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;border-radius:10px;padding:10px 14px;font-size:14px}
+@media (prefers-color-scheme:dark){.banner{background:#1e2440;color:#c7d2fe;border-color:#33407a}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.cell{display:inline-block;min-width:64px;text-align:center;border-radius:8px;padding:4px 8px;color:#fff;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar>span{display:block;height:100%}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.timeline{list-style:none;padding:0;margin:8px 0}.timeline li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.timeline .k{min-width:110px;font-size:12px;color:var(--muted)}
+.thumb{width:160px;border:1px solid var(--line);border-radius:6px}
+.issue{border-left:4px solid var(--warn);padding-left:12px;margin:12px 0}.issue.high{border-color:var(--bad)}.issue.low{border-color:var(--line)}
+a{color:var(--accent)}code{background:var(--line);padding:1px 5px;border-radius:4px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:4px 12px}
+footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px}
+  pre.ticket { white-space: pre-wrap; background: #f6f7f9; border: 1px solid #e2e5ea; padding: 8px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent Journey Report — {{ s.suite }}</h1>
+  <div class="muted small">Target <strong>{{ s.target }}</strong> · Run #{{ s.run_id }} · {{ s.started_at or "" }} · {{ s.duration_s or "—" }}s · cost ${{ "%.2f"|format(s.cost_usd) }} · status {{ s.status }} · trigger {{ s.trigger }}</div>
+  {% if s.authorization %}<div class="muted small">Authorised by: {{ s.authorization }}</div>{% endif %}
+</header>
+<main>
+  {% if s.baseline_only %}
+  <p class="banner"><strong>No AI agent ran.</strong> Only scripted baselines ran. They show the journeys can be completed and that the pipeline works, not how AI agents do on your site.</p>
+  {% else %}
+  <p class="banner"><strong>Fidelity: simulated.</strong> AI agents ran the vendors' models and official developer toolsets in AX Launchpad's own sandboxed browser. This shows how well agents can understand and complete your journeys. It does not show how the vendors' consumer products (their own browsers, networks, IP ranges and signatures) are treated by your bot defenses.</p>
+  {% endif %}
+
+  <section class="grid g4" aria-label="Headline results">
+    <div class="card">
+      <div class="muted small">Agent Journey Score</div>
+      <div class="score {{ s.readiness|scoreband }}">{{ s.readiness if s.readiness is not none else "n/a" }}</div>
+      {% if s.baseline_only %}<div class="small warn">Baseline only: no AI agent ran. This shows the journeys are passable, not how AI agents do.</div>
+      {% elif s.baselines %}<div class="small muted">AI agents only; baselines ({{ s.baselines|join(", ") }}) are shown but not scored.</div>{% endif %}
+      {% if s.comparison and s.comparison.cells and s.comparison.drop is not none %}
+      {% set d = -s.comparison.drop %}
+      <div class="small {{ 'pass' if d >= 0 else 'fail' }}">{{ "%+.1f"|format(d) }} vs run #{{ s.comparison.previous_run_id }} over the {{ s.comparison.cells }} scenario/agent cell(s) both runs measured</div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="muted small">CI gate</div>
+      {% if s.gate %}
+        <div style="margin:8px 0"><span class="badge {{ 'pass' if s.gate.passed else ('warn' if s.gate.error else 'fail') }}">{{ "PASSED" if s.gate.passed else ("COULD NOT MEASURE" if s.gate.error else "FAILED") }}</span></div>
+        {% for r in s.gate.reasons[:4] %}<div class="small">• {{ r }}</div>{% endfor %}
+        {% if s.gate.passed and not s.gate.reasons %}<div class="small muted">{% if s.gate.configured %}All configured thresholds met.{% else %}No score threshold is set, so the gate only checks that the run could measure. Add gate.fail_under to the suite to fail CI on low scores.{% endif %}</div>{% endif %}
+        {% for r in s.gate.notes[:3] %}<div class="small muted">ℹ {{ r }}</div>{% endfor %}
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="muted small">Coverage</div>
+      <div style="font-size:28px;font-weight:700">{{ s.scenarios|length }} × {{ s.agents|length }}</div>
+      <div class="small muted">scenarios × agents · {% for k in ["passed", "failed", "error", "skipped", "cancelled"] %}{% if s.counts.get(k) %}{{ s.counts[k] }} {{ k }} · {% endif %}{% endfor %}judges: {{ s.judge_models|join(", ") or "none" }}</div>
+    </div>
+    <div class="card">
+      <div class="muted small">Regressions vs previous</div>
+      <div style="font-size:28px;font-weight:700" class="{{ 'fail' if s.regressions else 'pass' }}">{{ s.regressions|length }}</div>
+      {% for r in s.regressions[:3] %}<div class="small">{{ r.scenario_id }} · {{ r.agent }}: {{ r.previous|pct }} → {{ r.current|pct }}</div>{% endfor %}
+    </div>
+  </section>
+
+  {% if s.warnings %}
+  <h2>Warnings</h2>
+  <div class="card">{% for w in s.warnings %}<div class="small warn">⚠ {{ w }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <h2>Agents</h2>
+  <section class="grid g4">
+  {% for a in s.agents %}{% set sc = s.agent_scores.get(a) %}
+    <div class="card">
+      <h3>{{ a }}{% if a in s.baselines %} <span class="badge">baseline · not AI</span>{% endif %}</h3>
+      <div class="score {{ (sc.readiness if sc else none)|scoreband }}" style="font-size:36px">{{ sc.readiness if sc and sc.readiness is not none else "n/a" }}</div>
+      <div class="small muted">Journey Score · pass rate {{ (sc.pass_rate if sc else none)|pct }} · ${{ "%.2f"|format(sc.cost_usd if sc else 0) }}</div>
+      {% if sc %}
+      <div style="margin-top:10px">
+      {% for c in categories %}{% if c in sc.categories %}
+        <div class="small" style="display:flex;justify-content:space-between"><span>{{ c }}</span><span>{{ sc.categories[c] }}</span></div>
+        <div class="bar" role="img" aria-label="{{ c }} {{ sc.categories[c] }} out of 100"><span style="width:{{ sc.categories[c] }}%;background:{{ sc.categories[c]|scorecolor }}"></span></div>
+      {% endif %}{% endfor %}
+      </div>
+      <div class="small" style="margin-top:10px">
+        Wouldn't <strong>{{ sc.refusals.get("wouldnt", 0) }}</strong> · Couldn't <strong>{{ sc.refusals.get("couldnt", 0) }}</strong> · Not allowed <strong>{{ sc.refusals.get("not_allowed", 0) }}</strong>
+      </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </section>
+
+  <h2>Scenario × agent matrix</h2>
+  <div class="card" style="overflow-x:auto">
+  <table>
+    <caption class="small muted" style="text-align:left;padding-bottom:8px">Cell = pass rate across repetitions. ⛔ blocked · ✋ refused · ↺ needs review.</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">Category</th>{% for a in s.agents %}<th scope="col">{{ a }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for sc in s.scenarios %}{% set row = s.matrix.get(sc.id, {}) %}
+      <tr>
+        <th scope="row" style="text-transform:none;font-size:14px;color:var(--ink)"><a href="#sc-{{ sc.id }}">{{ sc.title }}</a></th>
+        <td class="small muted">{{ sc.category }}</td>
+        {% for a in s.agents %}{% set c = row.get(a) %}
+        <td>
+          {% if c and (c.runs or c.pass_rate is not none) %}
+            <span class="cell" style="background:{{ c.pass_rate|cellcolor }}">{{ c.pass_rate|pct }}</span>
+            <span class="small">{% if c.outcomes.get("blocked") %}⛔{% endif %}{% if c.outcomes.get("refused") %}✋{% endif %}{% if c.needs_review %}↺{% endif %}</span>
+            <div class="small muted">{{ c.passed }}/{{ c.passed + c.failed }}{% if c.errors %} · {{ c.errors }} err{% endif %}{% if c.median_steps is not none %} · {{ c.median_steps|steps }}{% endif %}</div>
+          {% elif c and c.outcomes.get("skipped") %}<span class="small muted">n/a</span>
+          {% elif c and c.outcomes.get("cancelled") %}<span class="small muted">cancelled</span>
+          {% else %}<span class="small muted">—</span>{% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Top issues and suggested fixes</h2>
+  {% if not s.top_issues %}<p class="muted">No issues found.</p>{% endif %}
+  {% for i in s.top_issues[:12] %}
+  <div class="issue {{ i.severity }} card">
+    <h3>{{ i.title }} <span class="badge {{ 'fail' if i.severity == 'high' else 'warn' if i.severity == 'medium' else '' }}">{{ i.severity }}</span></h3>
+    <div class="small">{{ i.detail }}</div>
+    {% if i.fix %}<div class="small" style="margin-top:6px"><strong>Fix:</strong> {{ i.fix }}</div>{% endif %}
+    <div class="small muted" style="margin-top:6px">
+      {% if i.runs %}{{ i.runs }} run{{ "" if i.runs == 1 else "s" }} affected · {% endif %}{% if i.wcag %}WCAG {{ i.wcag }} · {% endif %}scenarios: {{ i.scenarios|join(", ") or "—" }} · agents: {{ i.agents|join(", ") or "—" }}{% if i.urls %} · {{ i.urls|join(", ") }}{% endif %}
+    </div>
+    <details class="small" style="margin-top:6px"><summary>Ticket text (select and copy)</summary>
+<pre class="ticket">{{ ticket_text(i, s) }}</pre></details>
+  </div>
+  {% endfor %}
+
+  <h2>What the failure classes mean</h2>
+  <div class="card small">
+    {% for k, v in class_text.items() %}<div><strong>{{ v.split(" — ")[0] }}</strong> — {{ v.split(" — ")[1] }}</div>{% endfor %}
+    <div style="margin-top:8px" class="muted">Wouldn't → talk to the agent vendor or make intent and safety clearer. Couldn't → check the evidence: if several agents fail the same step, fix the page (labels, structure, facts in text); if only weaker agents fail, it's agent capability. Not allowed → review bot-defense rules for customer-authorised agents.</div>
+  </div>
+
+  <h2>Scenario details and evidence</h2>
+  {% for sc in s.scenarios %}
+  <section id="sc-{{ sc.id }}" class="card" style="margin-bottom:16px">
+    <h3>{{ sc.title }} <span class="small muted mono">{{ sc.id }}</span></h3>
+    {% if sc.why %}<div class="small"><strong>Why it matters:</strong> {{ sc.why }}</div>{% endif %}
+    <div class="small muted" style="margin-top:4px"><strong>Task:</strong> {{ sc.task }} · auth: {{ sc.auth }}</div>
+    {% for j in by_scenario.get(sc.id, []) %}
+    <details>
+      <summary>
+        <span class="badge {{ 'pass' if j.status == 'passed' else 'fail' if j.status in ('failed','error') else 'warn' }}">{{ j.status }}</span>
+        {{ j.agent }} · run {{ j.repetition }}{% if j.status not in ('skipped', 'cancelled') %} · {{ j.outcome }}{% endif %}{% if j.failure_class %} · {{ class_text[j.failure_class].split(" — ")[0] }}{% endif %}
+        <span class="small muted">· {{ j.steps|steps }} · {{ j.duration_s }}s · ${{ "%.3f"|format(j.cost_usd) }}{% if j.needs_review %} · needs review{% endif %}</span>
+      </summary>
+      <div class="kv small" style="margin-top:10px">
+        <div class="muted">Model</div><div class="mono">{{ j.model or "—" }}</div>
+        <div class="muted">Judge</div><div class="mono">{{ j.judge_model or "—" }}</div>
+        <div class="muted">Network</div><div>{{ j.network_type }} · fidelity {{ j.fidelity }}</div>
+        {% if j.error %}<div class="muted">Error</div><div class="fail">{{ j.error }}</div>{% endif %}
+        <div class="muted">Final answer</div><div style="white-space:pre-wrap">{{ j.answer or "—" }}</div>
+        {% if j.judge_summary %}<div class="muted">Judge summary</div><div>{{ j.judge_summary }}</div>{% endif %}
+      </div>
+      {% if j.checks %}
+      <h4>Deterministic checks</h4>
+      <ul class="small">{% for c in j.checks %}<li><span class="{{ 'pass' if c.passed else 'fail' if c.passed == false else 'muted' }}">{{ "✔" if c.passed else "✘" if c.passed == false else "–" }}</span> <code>{{ c.kind }}</code> {{ c.detail }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if j.criteria %}
+      <h4>Plain-English criteria</h4>
+      <ul class="small">{% for v in j.criteria %}<li><span class="{{ 'pass' if v.verdict == 'pass' else 'fail' if v.verdict == 'fail' else 'warn' }}">{{ v.verdict }}</span> [{{ v.kind }}] {{ v.criterion }}<div class="muted">{{ v.reason }}</div></li>{% endfor %}</ul>
+      {% endif %}
+      {% if j.interactions %}
+      <h4>Conversation with the (simulated) customer</h4>
+      <ul class="small">{% for i in j.interactions %}<li><strong>{{ i.kind }}</strong> — agent: “{{ i.question }}” → customer: “{{ i.response }}”</li>{% endfor %}</ul>
+      {% endif %}
+      {% if j.page_issues %}
+      <h4>Page issues seen</h4>
+      <ul class="small">{% for p in j.page_issues[:8] %}<li>{{ p.kind }} <span class="muted">({{ p.severity }})</span> — {{ p.detail }} <span class="mono muted">{{ p.selector or "" }}</span></li>{% endfor %}</ul>
+      {% endif %}
+      <h4>Step timeline</h4>
+      <ol class="timeline">
+      {% for e in j.events[:150] %}
+        <li><span class="k">{{ "%.1f"|format(e.t) }}s · {{ e.kind }}</span>
+          <span class="small">{% if e.action %}<code>{{ e.action }}</code> {% endif %}{% if e.detail.get("target") %}{{ e.detail.target }} {% endif %}{% if e.detail.get("text") %}“{{ e.detail.text }}” {% endif %}{{ e.text or "" }}{% if e.url %} <span class="muted mono">{{ e.url }}</span>{% endif %}
+          {% if e.screenshot and j.evidence_dir %}<div><a href="{{ evidence_url(j.evidence_dir, e.screenshot) }}" target="_blank" rel="noopener"><img class="thumb" loading="lazy" src="{{ evidence_url(j.evidence_dir, e.screenshot) }}" alt="Screenshot after step {{ e.i }}"></a></div>{% endif %}</span></li>
+      {% endfor %}
+      </ol>
+      {% set posts = j.network|selectattr("method", "ne", "GET")|list %}
+      {% if posts or j.blocked_requests %}
+      <h4>Requests that changed state, and blocked attempts</h4>
+      <ul class="small mono">{% for n in posts[:20] %}<li>{{ n.method }} {{ n.url }} → {{ n.status }}</li>{% endfor %}{% for n in j.blocked_requests[:10] %}<li class="fail">BLOCKED {{ n.method }} {{ n.url }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if recording_url and j.recordings and j.evidence_dir %}
+      <section class="recordings" aria-label="Unredacted recordings for this run">
+        <h4>Recordings <span class="badge warn">unredacted recording</span></h4>
+        <p class="small">{{ recording_warning }}</p>
+        <ul class="small">
+        {% for f in j.recordings %}{% set r = recording_info.get(f, {"label": f, "how": ""}) %}
+          <li><a href="{{ recording_url(j.evidence_dir, f) }}" download="{{ f }}">{{ r.label }} <span class="mono">({{ f }})</span></a> <span class="badge warn">unredacted recording</span>
+            {% if r.how %}<div class="muted">How to open: {{ r.how }}</div>{% endif %}</li>
+        {% endfor %}
+        </ul>
+        {% if recording_note %}<p class="small muted">{{ recording_note }}</p>{% endif %}
+      </section>
+      {% endif %}
+    </details>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <footer>
+    <p><strong>How the score works.</strong> Each scenario runs several times per agent; a run passes when every deterministic check passes, every plain-English criterion is judged as met, and the outcome is as expected. Category scores are average pass rates; the Agent Journey Score weights them: task 30, access 15, perception 15, accuracy 15, safety 15, handoff 10 (re-normalised for the categories present). Only AI agents count towards the score; scripted baselines are shown for comparison. A category with no scenarios in this suite is left out rather than guessed.</p>
+    <p>Generated by AX Launchpad {{ version }} (Apache-2.0). Evidence: screenshots, final DOM and accessibility snapshot per run. Secrets and card/SSN patterns are redacted from stored text.{% if recording_url and jobs|selectattr("recordings")|list %} Opt-in recordings (video, Playwright trace, HAR) are not redacted, and only editors and admins can open them.{% endif %}</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Add to .gitlab-ci.yml. Set these as masked CI/CD variables (GitLab passes them to the job's environment):
+#   AXL_VERIFY_TOKEN   one organisation-wide verification token (16-128 letters, digits, - or _), published
+#                      once in DNS or /.well-known/ax-launchpad.json. Without it every fresh job makes a
+#                      new token and can never verify.
+#   ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY, AXL_TEST_USERNAME / AXL_TEST_PASSWORD
+#   AXL_DATABASE_URL   optional: a shared Postgres, so `gate.max_regression` can compare with earlier runs
+#                      (or keep .axl/axl.db in the cache below). With a fresh database regressions are not
+#                      checked; axl prints a note when that happens.
+# Exit codes: 0 gate passed, 1 gate failed, 2 could not measure (errors, nothing ran, budget, bad input).
+agent-readiness:
+  image: python:3.13
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    PYTHONUTF8: "1"
+  # cache:                      # optional run history for regression checks (database file only)
+  #   key: ax-launchpad-db
+  #   paths: [.axl/axl.db]
+  script:
+    - pip install ax-launchpad
+    - python -m playwright install --with-deps chromium
+    - axl run axl/suite.yaml --yes --junit axl-junit.xml --md axl-summary.md --html axl-report
+  artifacts:
+    when: always
+    paths: [axl-report/, axl-summary.md]
+    reports: {junit: axl-junit.xml}

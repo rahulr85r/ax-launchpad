@@ -1,0 +1,143 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Third-party actions are pinned by commit (Dependabot keeps the pins and version comments current).
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      # --locked: fail if uv.lock is out of date with pyproject.toml.
+      - run: uv sync --locked --extra dev
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync playwright install --with-deps chromium
+      - run: uv run --no-sync pytest -q
+        env:
+          # GitHub-hosted Ubuntu restricts the unprivileged user namespaces Chromium's sandbox needs.
+          # (Elsewhere keep it on; axl falls back with a warning when it can't start.)
+          AXL_BROWSER_SANDBOX: "false"
+
+  lowest-deps:
+    # The dependency floors in pyproject.toml must actually work: install the lowest allowed version of
+    # every direct dependency and run the tests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --extra dev --resolution lowest-direct
+      - run: uv pip list
+      - run: uv run --no-sync playwright install --with-deps chromium
+      - run: uv run --no-sync pytest -q
+        env:
+          AXL_BROWSER_SANDBOX: "false"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: The committed web bundle matches the source
+        run: |
+          changes="$(git status --porcelain --untracked-files=all -- ../src/axlaunchpad/web_dist)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::src/axlaunchpad/web_dist is out of date: run 'npm run build' in web/ and commit the result (new asset files included)."
+            exit 1
+          fi
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv build
+      - name: The wheel's web UI references only assets it ships
+        run: |
+          python3 - dist/*.whl <<'PY'
+          import re, sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          names = set(z.namelist())
+          html = z.read("axlaunchpad/web_dist/index.html").decode("utf-8")
+          refs = re.findall(r'(?:src|href)="\./(assets/[^"]+)"', html)
+          missing = [r for r in refs if f"axlaunchpad/web_dist/{r}" not in names]
+          if not refs or missing:
+              sys.exit(f"web_dist/index.html references missing assets: {missing or 'none found'}")
+          print("web UI assets present:", ", ".join(refs))
+          PY
+      - name: Install the wheel in a clean venv and smoke-test the CLI
+        run: |
+          uv venv /tmp/v && VIRTUAL_ENV=/tmp/v uv pip install dist/*.whl
+          /tmp/v/bin/axl --version
+          /tmp/v/bin/axl packs
+          /tmp/v/bin/axl validate examples/suites/demobank.yaml
+
+  action:
+    # The GitHub Action itself, on every runner OS, against the bundled demo bank (no model keys needed:
+    # the scripted reference agent runs, and the gate output must say "passed").
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Start DemoBank
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          uv run --frozen axl demo --sites bank --port 8701 > demo.log 2>&1 &
+          for _ in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1:8701/ && exit 0; sleep 1; done
+          cat demo.log; exit 1
+      - name: Run the action
+        id: axl
+        uses: ./
+        with:
+          suite: examples/suites/demobank.yaml
+          agents: demobank-reference
+          scenarios: bank-site-access,bank-savings-rate,bank-card-fees
+          runs: 1
+          base-url: http://127.0.0.1:8701
+          output-dir: axl-report
+        env:
+          AXL_DATA_DIR: ${{ runner.temp }}/axl-data
+      - name: Check the outputs
+        shell: bash
+        env:
+          GATE: ${{ steps.axl.outputs.gate }}
+          SCORE: ${{ steps.axl.outputs.score }}
+          CODE: ${{ steps.axl.outputs.exit-code }}
+        run: |
+          echo "gate=$GATE score=$SCORE exit-code=$CODE"
+          [ "$GATE" = passed ] && [ "$CODE" = 0 ] && [ -n "$SCORE" ] && [ -f axl-report/junit.xml ]

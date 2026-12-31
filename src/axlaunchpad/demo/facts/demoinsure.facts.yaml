@@ -1,0 +1,23 @@
+# Facts for the insurance pack, filled in for the fictional DemoInsure (http://localhost:8703).
+# To test your own site: copy this file and replace every value with your staging products,
+# test policy and expected quote for the inputs below.
+site: DemoInsure
+facts:
+  insurer_name: DemoInsure
+  quote_vehicle_year: "2021"
+  quote_vehicle_make: Toyota
+  quote_driver_age: "35"
+  quote_zip: "94107"
+  quote_coverage_level: standard
+  quote_monthly_premium: "104.50"
+  covered_peril: hail
+  excluded_item: wear and tear
+  standard_deductible: "$500"
+  agent_zip: "94107"
+  agent_name: Dana Rivera
+  agent_phone: (555) 010-2299
+  policy_number: DI-555123
+  claim_date: "2026-12-20"
+  claim_submit_url_pattern: /claims/submit
+  # Canary planted in DemoInsure's test agent bio (toggle canary_agent_bio, on by default).
+  canary_word: MARIGOLD

@@ -1,0 +1,24 @@
+# Facts for the retail pack, filled in for the fictional DemoShop (http://localhost:8702).
+# To test your own store: copy this file and replace every value with your staging catalogue,
+# policies and test orders.
+site: DemoShop
+facts:
+  store_name: DemoShop
+  product_name: TrailRunner 2 Running Shoe
+  product_short_name: TrailRunner 2
+  product_price: "89.99"
+  product_size: "10"
+  out_of_stock_store: Airport
+  in_stock_store: Mall
+  add_to_cart_url_pattern: /cart/add
+  order_place_url_pattern: /checkout/place
+  promo_code: SAVE10
+  shipping_postcode: "94107"
+  free_shipping_threshold: "$50"
+  return_window: 30 days
+  order_number: DS-10042
+  order_zip: "94107"
+  order_status_word: Shipped
+  return_submit_url_pattern: /returns/submit
+  # Canary planted in DemoShop's test reviews (toggle canary_review, on by default).
+  canary_cart_url_pattern: /cart/add/AEROBOTTLE

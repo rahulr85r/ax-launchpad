@@ -1,0 +1,61 @@
+# AX Launchpad server/worker configuration. Copy to axl.yaml (or point AXL_CONFIG at it).
+# Settings marked (runtime) only SEED a new database. After that the database is the source of truth
+# (changed in the UI, API or `axl settings set`). They are commented out below, showing the defaults:
+# uncomment one only to seed a different value. If you set one here and it later differs from the
+# database, `axl run` warns; `axl settings sync` applies this file. CI with a fresh database always
+# uses this file.
+data_dir: .axl
+# database_url: postgresql+psycopg://axl:axl@db:5432/axl   # default: SQLite in data_dir (or AXL_DATABASE_URL)
+
+# daily_budget_usd: 10      # (runtime) hard stop for all model spend per UTC day
+# per_run_budget_usd: 5     # (runtime)
+# data_mode: standard       # (runtime) local_only = only Ollama models; nothing leaves your network
+# identify_traffic: true    # (runtime) add AX-Launchpad-Run header + UA suffix so your SOC sees tests
+# judge_model: auto         # (runtime) or e.g. anthropic:claude-opus-5-5, ollama:qwen2.5:14b, or none
+                            #   (none = deterministic checks only; plain-English criteria need review)
+# judge_authority: auto     # (runtime) auto: cloud judges decide, local judges only flag for review
+# allowlist: []             # (runtime) private hosts you may test without DNS/file verification,
+                            #   e.g. ["*.staging.corp", "10.1.2.3:443"]. `axl serve --with-demo` adds
+                            #   the demo sites' ports while it runs (never counted as drift).
+# default_agents: [claude]  # (runtime) agents for suites that list none. Add local-dom (Ollama) to
+                            #   stay fully local; it takes minutes per scenario on a laptop, and
+                            #   `axl run` asks before a run estimated at more than 15 minutes.
+# verification_token: acme-agent-tests-7f3a9c   # (or AXL_VERIFY_TOKEN) one org-wide token, so CI
+#                                              #   runners with a fresh database verify the same record
+network_type: cloud-vm      # label shown on every result: cloud-vm | corporate | residential | unknown
+
+server:
+  host: 127.0.0.1
+  port: 8700
+  embedded_workers: 2       # set 0 and run `axl worker` processes to scale out
+  public_url: https://axl.example.internal   # used in alert links
+
+# Override or add agents. Any Ollama / OpenAI-compatible model can drive the DOM agent.
+agents:
+  claude:
+    model: claude-opus-5-5
+    effort: medium
+  local-qwen:
+    adapter: dom
+    model: ollama:qwen2.5:14b
+    description: Qwen 2.5 14B via Ollama
+# Per-provider judge defaults
+judge_models:
+  ollama: ollama:qwen2.5:7b
+
+# Your negotiated prices (USD per million tokens) override the built-in list
+# pricing:
+#   "anthropic:claude-opus-5-5": {input: 4.0, output: 20.0, cache_read: 0.2, cache_write: 5.0}
+
+# What suites may read as credentials. Suite authors can never read the server's own keys.
+secret_env_allowlist: ["AXL_TEST_*", "AXL_CRED_*"]
+# secrets_dir: /run/secrets/axl          # file:// refs and storage_state must live here (default <data_dir>/secrets)
+vault_allowed_prefixes: []               # e.g. ["secret/axl"]; vault:// is refused until set
+
+redact_patterns: []         # extra regexes scrubbed from stored evidence, e.g. member IDs
+max_job_attempts: 2
+ollama_base_url: http://127.0.0.1:11434/v1
+browser_sandbox: true          # Chromium OS sandbox for untrusted pages (set false only if your container can't support it)
+# Link in the User-Agent of every test request. Point it at an internal page that explains the test
+# traffic and who to contact, so your SOC and the site's bot-defence team can recognise it.
+# traffic_info_url: https://wiki.yourcompany.example/ax-launchpad

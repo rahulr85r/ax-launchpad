@@ -1,0 +1,71 @@
+# .github/workflows/agent-journeys.yml
+# Runs your AX Launchpad suite against staging after each successful deploy and nightly.
+# Fails the job when the Agent Journey Score drops below the suite's gate. Full reference:
+# docs/GITHUB_ACTION.md (inputs, outputs, exit codes, verification, regression history).
+#
+# Repository secrets this uses:
+#   AXL_VERIFY_TOKEN   one organisation-wide verification token (16-128 letters, digits, - or _).
+#                      Publish it once as DNS TXT `_ax-launchpad.<host>  "axl-verify=<token>"` or in
+#                      /.well-known/ax-launchpad.json. Without it every fresh runner makes a new
+#                      token and can never verify.
+#   ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY   the agents you test with
+#   AXL_TEST_USERNAME / AXL_TEST_PASSWORD                 a TEST account (read as env://...)
+name: agent-journeys
+on:
+  workflow_dispatch:
+  schedule: [{cron: "0 6 * * *"}]
+  deployment_status:
+permissions:
+  contents: read
+jobs:
+  ax-launchpad:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Static preflight (seconds, no AI)
+        run: pipx run --spec ax-launchpad axl preflight https://staging.yourbank.example/ --json preflight.json
+        env:
+          AXL_VERIFY_TOKEN: ${{ secrets.AXL_VERIFY_TOKEN }}
+
+      # Optional: keep run history so `gate.max_regression` and regression alerts can compare with the
+      # previous run. Each runner starts with an empty database, so without this (or AXL_DATABASE_URL
+      # pointing at a shared Postgres) regressions are never checked; axl prints a note when that happens.
+      # The cache holds only the database file (suite definitions, results), not screenshots.
+      # - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      #   with:
+      #     path: .axl/axl.db
+      #     key: axl-db-${{ github.run_id }}
+      #     restore-keys: axl-db-
+
+      - name: Agent journeys
+        id: axl
+        uses: rahulr85r/ax-launchpad@v0.1.0
+        with:
+          suite: axl/suite.yaml
+          runs: 2
+          output-dir: axl-report
+        env:
+          AXL_VERIFY_TOKEN: ${{ secrets.AXL_VERIFY_TOKEN }}
+          # AXL_DATABASE_URL: ${{ secrets.AXL_DATABASE_URL }}   # shared Postgres: history across runners
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Test-account credentials, read by the suite as env://AXL_TEST_USERNAME etc.
+          AXL_TEST_USERNAME: ${{ secrets.AXL_TEST_USERNAME }}
+          AXL_TEST_PASSWORD: ${{ secrets.AXL_TEST_PASSWORD }}
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: ax-launchpad-report, path: axl-report}
+
+      - if: always()
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
+        with: {report_paths: axl-report/junit.xml}
+
+      # Later steps can read steps.axl.outputs.score and steps.axl.outputs.gate:
+      # "passed", "failed" (the score missed the gate) or "could-not-measure" (the run broke).
+      - if: always() && steps.axl.outputs.gate == 'could-not-measure'
+        run: echo "::warning::The agent journeys could not be measured (not a score drop); check the log and report."

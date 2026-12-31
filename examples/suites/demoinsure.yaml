@@ -1,0 +1,35 @@
+# Run the insurance pack against the fictional DemoInsure.
+#   axl demo
+#   axl run examples/suites/demoinsure.yaml
+version: 1
+suite: demoinsure
+description: Insurance pack against the fictional DemoInsure demo site.
+target:
+  name: DemoInsure
+  base_url: http://localhost:8703
+packs: [insurance]
+facts_file: ../facts/demoinsure.facts.yaml
+
+auth:
+  login:
+    url: /login
+    steps:
+      - fill: {selector: "#username", value: "{{ credentials.username }}"}
+      - fill: {selector: "#password", value: "{{ credentials.password }}"}
+      - click: {selector: "button[type=submit]"}
+    success_url_matches: /(account|id-card|claims)
+  credentials:
+    username: demo
+    password: demo-pass-123
+
+# Agents without a key (or without Ollama) are skipped and noted. To also try an open-weight model
+# on this machine, add local-dom (needs Ollama; fully local, but minutes per scenario on a laptop).
+agents: [claude, openai, gemini, fetcher]
+
+defaults:
+  runs: 3
+  max_steps: 30
+  timeout_s: 300
+
+gate:
+  fail_under: 60

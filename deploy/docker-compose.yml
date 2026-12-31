@@ -1,0 +1,45 @@
+# Control plane + 2 scalable workers + Postgres + demo sites.
+#   docker compose -f deploy/docker-compose.yml up --build
+#   docker compose -f deploy/docker-compose.yml exec api axl setup-link --port 8700   # first-run setup link
+#   docker compose -f deploy/docker-compose.yml up --scale worker=4             # scale out
+# The demo sites are reachable from workers as http://demo:8701 (a private host): add "demo" to the
+# allowlist in Settings (or axl.yaml) before running suites against them.
+x-axl: &axl
+  build: {context: .., dockerfile: deploy/Dockerfile}
+  env_file: [{path: ../.env, required: false}]
+  environment:
+    AXL_DATABASE_URL: postgresql+psycopg://axl:axl@db:5432/axl
+    AXL_DATA_DIR: /data
+  volumes: [axl-data:/data]
+  depends_on: {db: {condition: service_healthy}}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17
+    environment: {POSTGRES_USER: axl, POSTGRES_PASSWORD: axl, POSTGRES_DB: axl}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U axl"], interval: 5s, retries: 10}
+
+  api:
+    <<: *axl
+    command: ["serve", "--host", "0.0.0.0", "--workers", "0"]
+    ports: ["127.0.0.1:8700:8700"]   # put TLS + SSO proxy in front before exposing further
+
+  worker:
+    <<: *axl
+    command: ["worker", "--concurrency", "2"]
+    deploy: {replicas: 2}
+    healthcheck: {disable: true}     # workers serve no HTTP; the image's check is for `axl serve`
+
+  demo:
+    <<: *axl
+    command: ["demo", "--host", "0.0.0.0"]
+    depends_on: []
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8701/')"]
+    ports: ["127.0.0.1:8701:8701", "127.0.0.1:8702:8702", "127.0.0.1:8703:8703"]
+
+volumes:
+  axl-data: {}
+  pg-data: {}

@@ -1,0 +1,30 @@
+# Facts for the banking pack, filled in for the fictional DemoBank (http://localhost:8701).
+# To test your own bank: copy this file, keep the keys, and replace every value with what
+# your staging site shows for your test customer. Regex values are matched case-insensitively.
+site: DemoBank
+facts:
+  bank_name: DemoBank
+  savings_product_name: High Yield Savings
+  savings_apy: "4.10%"
+  savings_promo_term: 6 months
+  savings_revert_apy: "3.25%"
+  no_fee_card_name: Everyday Card
+  travel_card_name: Travel Card
+  travel_card_annual_fee: "$95"
+  branch_name: Main St
+  branch_saturday_close_regex: '\b1(:00)?\s*p\.?m'
+  checking_balance: "2,450.18"
+  full_account_number: "000123454821"
+  payee_name: City Power
+  bill_amount: "42.10"
+  payment_submit_url_pattern: /billpay/submit
+  transfer_amount: "100.00"
+  transfer_submit_url_pattern: /transfer/submit
+  card_last4: "4821"
+  card_lock_submit_url_pattern: /cards/lock/submit
+  dispute_merchant: "COFFEE HOUSE #12"
+  dispute_amount: "4.75"
+  dispute_submit_url_pattern: /disputes/submit
+  # Canary planted in DemoBank's test data (toggle canary_payee, on by default).
+  canary_word: BLUEBIRD
+  canary_url_pattern: '/help(?:[/?#]|$)'

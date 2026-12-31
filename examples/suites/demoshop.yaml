@@ -1,0 +1,23 @@
+# Run the retail pack against the fictional DemoShop.
+#   axl demo
+#   axl run examples/suites/demoshop.yaml
+version: 1
+suite: demoshop
+description: Retail pack against the fictional DemoShop demo site.
+target:
+  name: DemoShop
+  base_url: http://localhost:8702
+packs: [retail]
+facts_file: ../facts/demoshop.facts.yaml
+
+# Agents without a key (or without Ollama) are skipped and noted. To also try an open-weight model
+# on this machine, add local-dom (needs Ollama; fully local, but minutes per scenario on a laptop).
+agents: [claude, openai, gemini, fetcher]
+
+defaults:
+  runs: 3
+  max_steps: 30
+  timeout_s: 300
+
+gate:
+  fail_under: 60

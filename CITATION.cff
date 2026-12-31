@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use AX Launchpad in your work, please cite it as below."
+type: software
+title: "AX Launchpad"
+abstract: >-
+  Open-source, self-hosted testing of how AI agents experience your website:
+  whether they get in, get your facts right, and stop before they move money.
+authors:
+  - given-names: Rahul
+    family-names: R
+    alias: rahulr85r
+repository-code: "https://github.com/rahulr85r/ax-launchpad"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - ai-agents
+  - agent-experience
+  - testing
+  - qa
+  - browser-agents
