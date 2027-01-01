@@ -1454,6 +1454,23 @@ legend {
   white-space: pre-wrap;
 }
 
+.answer-formatted {
+  white-space: normal;
+}
+
+.answer-formatted p,
+.answer-formatted ul {
+  margin: 0 0 0.6rem;
+}
+
+.answer-formatted ul {
+  padding-left: 1.25rem;
+}
+
+.answer-formatted > :last-child {
+  margin-bottom: 0;
+}
+
 .timeline {
   list-style: none;
   margin: 0;

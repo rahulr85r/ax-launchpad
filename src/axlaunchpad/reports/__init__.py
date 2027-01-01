@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import shutil
 import time
 from collections.abc import Callable
@@ -15,6 +16,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
 from .. import __version__
 from ..config import get_config
@@ -114,6 +116,47 @@ def _steps(n: float | int | None) -> str:
 
 
 _env.filters["steps"] = _steps
+
+_BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
+_BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
+
+
+def _answer(text: str | None) -> Markup:
+    """An agent's answer with its common Markdown shown as formatting: paragraphs, "- " lists and **bold**.
+    The text is untrusted, so every line is HTML-escaped first and only these few tags are added."""
+    if not text:
+        return Markup("—")
+    blocks: list[str] = []
+    para: list[str] = []
+    items: list[str] = []
+
+    def inline(line: str) -> str:
+        return _BOLD.sub(r"<strong>\1</strong>", str(Markup.escape(line)))
+
+    def flush() -> None:
+        if para:
+            blocks.append("<p>" + "<br>".join(inline(x) for x in para) + "</p>")
+            para.clear()
+        if items:
+            blocks.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in items) + "</ul>")
+            items.clear()
+
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if not line.strip():
+            flush()
+        elif _BULLET.match(line):
+            if para:
+                flush()
+            items.append(_BULLET.sub("", line))
+        else:
+            if items:
+                flush()
+            para.append(line)
+    flush()
+    return Markup("".join(blocks))  # noqa: S704 - every piece of the answer was escaped in inline()
+
+
+_env.filters["answer"] = _answer
 
 
 def ticket_text(issue, summary: RunSummary) -> str:

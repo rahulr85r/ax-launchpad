@@ -23,6 +23,7 @@ import {
   fmtDuration,
   fmtUsd,
 } from "../components/ui";
+import { AnswerText } from "../components/answer";
 
 const EVENT_LABEL: Record<StepEvent["kind"], string> = {
   action: "Action",
@@ -297,7 +298,9 @@ export default function JobDetail() {
 
       <Section title="Agent's final answer" id="answer">
         {job.answer ? (
-          <blockquote className="answer">{job.answer}</blockquote>
+          <blockquote className="answer answer-formatted">
+            <AnswerText text={job.answer} />
+          </blockquote>
         ) : inProgress ? (
           <p className="muted">No answer yet: the job hasn't finished.</p>
         ) : neverRan ? (

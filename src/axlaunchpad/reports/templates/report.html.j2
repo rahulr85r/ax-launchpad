@@ -13,7 +13,7 @@
 header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 32px}
 main{max-width:1240px;margin:0 auto;padding:24px 32px 64px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px}h3{font-size:16px;margin:0 0 8px}
-.muted{color:var(--muted)}.small{font-size:13px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.muted{color:var(--muted)}.small{font-size:13px}.answer p,.answer ul{margin:0 0 6px}.answer ul{padding-left:20px}.answer>:last-child{margin-bottom:0}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 .grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .score{font-size:52px;font-weight:700;line-height:1}
@@ -177,7 +177,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid va
         <div class="muted">Judge</div><div class="mono">{{ j.judge_model or "—" }}</div>
         <div class="muted">Network</div><div>{{ j.network_type }} · fidelity {{ j.fidelity }}</div>
         {% if j.error %}<div class="muted">Error</div><div class="fail">{{ j.error }}</div>{% endif %}
-        <div class="muted">Final answer</div><div style="white-space:pre-wrap">{{ j.answer or "—" }}</div>
+        <div class="muted">Final answer</div><div class="answer">{{ j.answer | answer }}</div>
         {% if j.judge_summary %}<div class="muted">Judge summary</div><div>{{ j.judge_summary }}</div>{% endif %}
       </div>
       {% if j.checks %}

@@ -16,6 +16,9 @@ we'll call out migrations).
 - Every hand-written file now starts with an SPDX header naming its copyright holder (Rahul R) and its
   license (Apache-2.0), and the built web app carries the same line.
 - The code of conduct now gives a private contact address: conduct@axlaunchpad.com.
+- Agents' answers show their Markdown as formatting (paragraphs, lists and bold) on the job page and in
+  the HTML report, instead of raw `**` and `-` marks. The answer is still treated as untrusted text: it is
+  escaped, and no HTML from it is ever passed through.
 
 ### Fixed
 
