@@ -22,10 +22,10 @@ includes:
 - impersonating another vendor's agent
 - CAPTCHA solving
 - proxy rotation
-- bypassing bot management
+- getting around a site's access rules
 - testing sites without verification
 
-Detecting *that* an agent was blocked, and reporting it, is in scope. Evading the block is not. If
+Reporting that a site turned an agent away is in scope. Getting around it is not. If
 you're unsure, open an issue first.
 
 ## Development setup

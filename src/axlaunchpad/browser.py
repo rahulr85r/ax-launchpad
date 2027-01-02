@@ -1251,9 +1251,9 @@ class BrowserSession:
             self.ev.challenge_seen = True
             self.ev.page_issues.append(PageIssue(
                 url=clean_url, kind="bot_challenge", severity="high",
-                detail="The page shows a bot check or access-denied message to the agent.",
-                fix="Decide how verified, customer-authorised agents should be treated by bot defenses; "
-                    "use signed agent identity (e.g. Web Bot Auth) rather than blanket blocks.",
+                detail="The page shows the agent a check it can't pass, or an access-denied message.",
+                fix="Decide how verified, customer-authorised agents should be treated on this page; signed agent "
+                    "identity (e.g. Web Bot Auth) lets you recognise them.",
             ))
 
     async def save_final(self) -> dict[str, str]:

@@ -20,7 +20,7 @@ These protections aren't a barrier against them. They exist for the honest opera
    production. "It can't be pointed at a third party's live site by mistake, and every report says
    who authorised the test" is what gets it approved.
 3. **They protect the traffic's reputation.** The traffic says what it is. If the tool becomes known for
-   hitting sites that didn't agree to it, bot-defence vendors will block it for everyone.
+   hitting sites that didn't agree to it, sites will stop letting it in, for everyone.
 
 Where a protection gets in the way of a legitimate use, there is a supported, audited way through it
 (below). You shouldn't need to fork the tool to do your job.
@@ -34,7 +34,7 @@ ways:
 |---|---|---|---|
 | **DNS TXT** `_ax-launchpad.<host>` = `axl-verify=<token>` | whoever runs DNS | the host and its subdomains | yes |
 | **File** `/.well-known/ax-launchpad.json` with `{"verify": "<token>"}` | whoever deploys the site | that origin; the file can also limit paths, concurrency and test windows | yes |
-| **Header** `AX-Launchpad-Verify: <token>` on responses to `GET /` | whoever runs the edge (CDN, WAF, load balancer) or the app | that origin | yes |
+| **Header** `AX-Launchpad-Verify: <token>` on responses to `GET /` | whoever runs the edge (CDN or load balancer) or the app | that origin | yes |
 | **Allowlist** (`axl settings set allowlist`) | an admin of your AX Launchpad | internal hosts only: private, loopback, link-local or CGNAT addresses | no, but the host isn't on the internet |
 | **Attestation** (`axl attest`) | an admin of your AX Launchpad | that origin, optionally only some paths, for at most 90 days | **no**: an admin vouches for it, on the record |
 | **Read-only** (`--read-only`) | anyone | any public site, page loads only (see below) | not needed |
@@ -53,7 +53,7 @@ option that fits:
 1. **Test staging.** Most journey testing belongs on a staging or UAT environment. If it's
    internal, an admin allowlists it: `axl settings set allowlist '["uat.internal.example:443"]'`. No
    DNS or web team is involved.
-2. **Use the header, if you run the edge.** If your team owns the CDN, WAF or load balancer, one rule
+2. **Use the header, if you run the edge.** If your team owns the CDN or load balancer, one rule
    that adds `AX-Launchpad-Verify: <token>` to responses is a change in your own system, not
    someone else's. Then run `axl verify https://www.example.com`.
 3. **Attest, if nobody can publish anything in time.** An admin records who authorised the test and
@@ -133,7 +133,7 @@ disclosure, card fees and branch hours. The other 7 sign in, and some of them su
 | DNS re-check | A host that now resolves to a private address is refused at each job | DNS rebinding | Allowlist the host if that's intended |
 | Read-only blocking | GET/HEAD requests only (GET forms still submit: they're page loads), no WebSockets, no sign-in | Watching without changing anything | Authorise the site and drop `--read-only` |
 | robots.txt (unauthorised sites) | No request robots.txt disallows is sent: page loads, scripts, images and fetches alike | The site hasn't agreed to the test | Authorise the site |
-| Traffic label | `AX-Launchpad-Run` header and an `AXLaunchpad/<version>` user-agent suffix | Your SOC and the site's bot defences can tell what it is | `identify_traffic: false` for blind tests on authorised sites only. It's a label anyone can copy: never allowlist on it alone |
+| Traffic label | `AX-Launchpad-Run` header and an `AXLaunchpad/<version>` user-agent suffix | Your security team and the site's operators can tell what it is | `identify_traffic: false` for blind tests on authorised sites only. It's a label anyone can copy: never allowlist on it alone |
 | WebRTC removed | No peer connections from the page | STUN/TURN traffic would get around the routing | Not configurable |
 | Requests the router can't see | SharedWorker and `fetchLater()` are removed. A beacon, keepalive fetch or tracking image a page sends while it's being left is blocked (the page's leave handlers still run). Each is recorded as blocked | Chromium sends these past the request routing: no scope, no read-only rule, no traffic label | Not configurable |
 | CDP agents off | Agents that attach over the DevTools protocol (Nova Act, browser-use) don't run | The DevTools port is reachable by other processes on the machine | `allow_cdp_agents: true` on single-user machines |

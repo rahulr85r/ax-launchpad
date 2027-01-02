@@ -326,11 +326,17 @@ def _install_chromium(with_deps: bool = False) -> int:
     return subprocess.run(cmd, check=False).returncode  # noqa: S603 - fixed argv, this interpreter
 
 
-def _ensure_browser() -> None:
+def _ensure_browser(required: bool = True) -> None:
+    """Install Chromium the first time it's needed. Servers and workers pass required=False: they still start
+    without it (so setup can go on) and say how to finish the install."""
     if _chromium_path():
         return
     con.print("Installing the Chromium browser used for tests (one time)…")
     if _install_chromium() != 0:
+        if not required:
+            con.print("[yellow]![/yellow] Chromium isn't installed, so tests that use a browser will fail. Check your "
+                      "internet connection, then run `axl install-browser` (on Linux, add `--with-deps`).")
+            return
         _fail("could not install Chromium (see the messages above). Check your internet connection, then run "
               "`axl install-browser` and retry. On Linux, `axl install-browser --with-deps` also installs the "
               "system libraries Chromium needs (it asks for sudo).")
@@ -340,8 +346,8 @@ def _ensure_browser() -> None:
 def install_browser(with_deps: bool = typer.Option(False, "--with-deps",
                                                    help="Linux: also install the system libraries Chromium needs (uses sudo).")
                     ) -> None:
-    """Install (or repair) the Chromium browser that tests run in. `axl run` and `axl quickstart` do this
-    automatically the first time; use this to retry after a failed download."""
+    """Install (or repair) the Chromium browser that tests run in. `axl run`, `axl quickstart`, `axl serve` and
+    `axl worker` do this automatically the first time; use this to retry after a failed download."""
     if _install_chromium(with_deps) != 0:
         _fail("could not install Chromium (see the messages above)")
     path = _chromium_path()
@@ -1090,6 +1096,8 @@ def serve(
         con.print("[yellow]![/yellow] Listening beyond localhost: put TLS in front (reverse proxy) and keep tokens secret.")
     get_engine()
     keystore.load()
+    if cfg.server.embedded_workers > 0:
+        _ensure_browser(required=False)
     setup_url = _first_run_link(h, p)
     if setup_url and _should_open_browser(open_browser):
         threading.Timer(1.5, _open_quietly, [setup_url]).start()  # once the server is listening
@@ -1206,6 +1214,7 @@ def worker(concurrency: int = typer.Option(2, min=1, max=64)) -> None:
 
     set_server_mode(True)
     get_engine()
+    _ensure_browser(required=False)
     con.print(f"worker started (concurrency {concurrency}); Ctrl-C to stop")
     try:
         asyncio.run(worker_loop(concurrency))

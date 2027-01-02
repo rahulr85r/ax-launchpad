@@ -22,10 +22,10 @@ an Agent Journey Score with trend, prioritised fixes with evidence, and a CI gat
 |---|---|---|
 | QA engineer (owner) | Writes suites and facts, triages results, files fixes | `editor` |
 | Product owner (digital channels) | Reads reports and trends, prioritises fixes | `viewer` |
-| AppSec | Reviews safety and canary results, bot-defense findings, approves targets | `viewer` (+ `admin` for allowlist) |
+| AppSec | Reviews safety and canary results, access findings, approves targets | `viewer` (+ `admin` for allowlist) |
 | Platform / DevOps | Deploys server + workers, secrets, CI wiring | `admin` |
 | CI pipeline | Starts runs, reads results | `runner` token |
-| Fraud / bot-management team | Decides how customer agents should be treated (from "Not allowed" results) | `viewer` |
+| Site operations team | Decides how customer agents should be treated (from "Not allowed" results) | `viewer` |
 
 ## Prerequisites checklist
 
@@ -36,16 +36,16 @@ an Agent Journey Score with trend, prioritised fixes with evidence, and a CI gat
       - a DNS TXT record (`_ax-launchpad.<host>`);
       - a file at `/.well-known/ax-launchpad.json`, which can also declare allowed paths, max
         concurrency and test windows, giving the site owner control;
-      - an `AX-Launchpad-Verify` response header, which whoever runs the CDN, WAF or load balancer
+      - an `AX-Launchpad-Verify` response header, which whoever runs the CDN or load balancer
         can add.
 
       If the domain belongs to another team and none of these can happen in time, an admin can attest
       instead (`axl attest`, with a reason and an expiry; every report names who attested). See
       [PROTECTIONS.md](PROTECTIONS.md#when-the-domain-belongs-to-another-team). Decide early whether
       your deployment allows attestation (`require_ownership_proof`).
-- [ ] **Bot-defense coordination**: tell your WAF/bot team the run header (`AX-Launchpad-Run`) and
-      UA suffix (`AXLaunchpad/…`). Decide whether to allowlist test traffic in staging (measure the
-      journey) or leave defenses on (measure access). Running both is most informative. The header
+- [ ] **Traffic coordination**: tell whoever runs your site's traffic rules the run header
+      (`AX-Launchpad-Run`) and UA suffix (`AXLaunchpad/…`). Decide whether to allowlist test traffic in
+      staging (measure the journey) or leave your usual rules on (measure access). Running both is most informative. The header
       and UA are labels anyone can copy, so an allowlist must also match your runners' egress IPs
       (or apply only to hosts not reachable from the internet).
 - [ ] **Internal hosts**: staging on a private address needs an admin allowlist entry
@@ -74,14 +74,14 @@ an Agent Journey Score with trend, prioritised fixes with evidence, and a CI gat
 3. `axl verify https://staging.example.com` and follow the DNS/file instructions. For CI, set one
    org-wide token first (`AXL_VERIFY_TOKEN`, or `verification_token` in axl.yaml) so every fresh
    runner verifies against the same record.
-4. `axl preflight https://staging.example.com/your-key-page`: seconds, no AI. It flags bot challenges,
-   content that needs JavaScript, robots rules per AI agent, and missing structured data.
+4. `axl preflight https://staging.example.com/your-key-page`: seconds, no AI. It flags pages agents can't
+   read, content that needs JavaScript, robots rules per AI agent, and missing structured data.
 5. `axl estimate suite.yaml`, then a first run with `--runs 1` on one or two agents to shake out
    login recipes and selectors. Then the full run (`runs: 3`).
 6. Triage: **Couldn't** → check the timeline: if several agents fail the same step, it's your page
    (each issue has ticket text to paste); if only weaker agents fail, it's agent capability. An agent
    that ran out of steps without answering is reported separately from one that misquoted a fact. **Not allowed** →
-   bot-defense review. **Wouldn't** → vendor conversation, or make the customer's intent explicit
+   review how your site treats labelled test traffic. **Wouldn't** → vendor conversation, or make the customer's intent explicit
    in the flow.
 7. Add 3-5 journeys of your own (your top call-centre reasons are a good source) in plain English.
    See [WRITING_TESTS.md](WRITING_TESTS.md).

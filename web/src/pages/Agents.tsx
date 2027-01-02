@@ -69,7 +69,7 @@ export default function Agents() {
         <p>
           Every result is labelled with how it was produced. <strong>Simulated</strong> agents run the same model as the real
           product inside our sandboxed browser — they show whether an agent can understand your site and finish the task, but
-          not whether the real product's network identity gets through your bot defenses. Live and observed modes answer that.
+          not how your site treats the real product's own network identity. Live and observed modes answer that.
         </p>
         <p>
           <strong>Baselines</strong> (marked <em>baseline · not AI</em>) replay scripted reference journeys. They prove a journey is

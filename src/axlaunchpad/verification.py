@@ -7,7 +7,7 @@ A target is authorised by ONE of:
   * DNS:    ``_ax-launchpad.<host>  TXT  "axl-verify=<token>"`` (covers the host and its subdomains)
   * File:   ``<origin>/.well-known/ax-launchpad.json`` containing ``{"verify": "<token>"}``
   * Header: every response (or at least ``GET /``) carries ``AX-Launchpad-Verify: <token>``; whoever runs
-            the site's edge (CDN, WAF, load balancer) or the app can add it, no DNS or web team needed
+            the site's edge (CDN or load balancer) or the app can add it, no DNS or web team needed
   * Allowlist (internal hosts only) or attestation (an admin records who authorised the test and why;
     expires, audited, printed on every report; off in strict mode, require_ownership_proof)
 Exempt: localhost / loopback. Unauthorised public sites can only be tested read-only: GET/HEAD requests

@@ -11,4 +11,4 @@ SPDX-License-Identifier: Apache-2.0
 - [ ] Docs updated (README / docs/) if behaviour or config changed
 
 ## Scope check
-- [ ] This doesn't add attack or evasion functionality (no stealth fingerprints, no impersonating other agents, no bypassing bot defences). See CONTRIBUTING.md.
+- [ ] This keeps the tool to what a customer's agent would do (no stealth fingerprints, no impersonating other agents, no getting around a site's access rules). See CONTRIBUTING.md.

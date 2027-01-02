@@ -1042,7 +1042,7 @@ function PermissionStep({
         <CanCant unverified={!authorised} />
         <p className="hint">
           Every request carries an <code>AX-Launchpad-Run</code> header and an <code>AXLaunchpad</code> user-agent, so your security team can
-          spot it and, if they want, let it through bot defences. Reports say how the test was authorised.
+          recognise it. Reports say how the test was authorised.
         </p>
       </>
     );
@@ -1069,7 +1069,7 @@ function PermissionStep({
       id: "header",
       icon: "🛡️",
       title: "Add a response header at the site's edge",
-      who: "Whoever runs the CDN, WAF or load balancer",
+      who: "Whoever runs the CDN or load balancer",
       best: "Fastest if you or your team run the perimeter. No DNS or web team needed.",
     },
     { id: "dns", icon: "🌐", title: "Add a DNS record", who: "Whoever manages the domain's DNS", best: "Also covers subdomains." },
@@ -1755,7 +1755,7 @@ function PlanStep({
           </div>
           <div>
             <span className="big-number">~{Math.max(1, Math.round(est.est_minutes))} min</span>
-            <span className="muted small">if run one at a time</span>
+            <span className="muted small">estimated time</span>
           </div>
         </div>
       )}

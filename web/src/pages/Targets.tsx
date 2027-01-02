@@ -236,7 +236,7 @@ export function VerificationPanel({ target, onChanged }: { target: Target; onCha
             <div>
               <h4>Option 3: response header</h4>
               <p className="hint">
-                Whoever runs the site's edge (CDN, WAF, load balancer) or the app can add it. No DNS or web team needed.
+                Whoever runs the site's edge (CDN or load balancer) or the app can add it. No DNS or web team needed.
               </p>
               {v.instructions?.header ? (
                 <div className="code-row">

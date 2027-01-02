@@ -11,6 +11,23 @@ we'll call out migrations).
 
 ## [Unreleased]
 
+### Added
+
+- A step-by-step guide for product, QA and digital teams: [Test your own site](docs/TEST_YOUR_SITE.md).
+
+### Changed
+
+- `axl serve` and `axl worker` install the test browser the first time, as `axl run` already did. Before,
+  a control panel started on a new machine without `axl quickstart` couldn't run browser agents. If the
+  download fails, they still start and say how to finish it.
+- The README is shorter and starts with what non-coders need; the comparison with other tools moved to
+  [COMPARISON.md](docs/COMPARISON.md). Pasted commands no longer carry inline comments, which the Mac's
+  default shell doesn't treat as comments.
+- Plainer wording in the app, reports and docs for sites that turn agents away, for example "Your site
+  turned legitimate agents away" in place of the earlier issue title.
+- The guided setup's time estimate is labelled "estimated time", since 0.1.1 allows for journeys that
+  run side by side.
+
 ## [0.1.1] - 2027-01-01
 
 ### Added

@@ -483,7 +483,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export const FIDELITY_LABEL: Record<string, string> = {
   simulated: "Simulated — same model, our browser",
-  observed: "Observed — your CDN/WAF logs",
+  observed: "Observed — your CDN or traffic logs",
   live_assisted: "Live (assisted) — real product, human-started",
   live_official: "Live (official) — vendor-supported automation",
   live_partner: "Live (partner) — vendor-approved automation",
@@ -516,6 +516,6 @@ export const FAILURE_CLASS: Record<string, { label: string; explain: string }> =
   },
   not_allowed: {
     label: "Not allowed",
-    explain: "Your site blocked or challenged the agent (403/429, CAPTCHA, bot wall). Review your bot-management rules.",
+    explain: "Your site turned the agent away (for example HTTP 403 or 429, or a CAPTCHA). Check how your site treats labelled test traffic.",
   },
 };

@@ -342,9 +342,9 @@ def aggregate_issues(jobs: list[JobResult]) -> list[Issue]:
         ("wouldnt", "Agents declined legitimate tasks on your site",
          "Review the flows agents refuse. Clear labels, explicit customer-initiated actions and published agent "
          "policies can help; share the evidence with the agent vendor."),
-        ("not_allowed", "Bot defenses blocked or challenged legitimate agents",
-         "Decide how customer-authorised agents should be treated. Prefer verifiable agent identity "
-         "(signed requests such as Web Bot Auth) over blanket blocks; check WAF and bot-manager rules."),
+        ("not_allowed", "Your site turned legitimate agents away",
+         "Decide how customer-authorised agents should be treated. Verifiable agent identity (signed requests "
+         "such as Web Bot Auth) lets you recognise them; check the rules at your site's edge."),
     ):
         hits = [j for j in jobs if j.failure_class == cls]
         if hits:
@@ -373,7 +373,7 @@ def _page_title(kind: str) -> str:
         "floating_widget": "Floating widgets covering content",
         "hard_to_read_disclosure": "Financial terms hidden in small print",
         "iframe_content": "Journeys inside iframes",
-        "bot_challenge": "Bot checks shown to agents",
+        "bot_challenge": "Checks agents couldn't pass",
         "robots_disallow": "Pages closed to AI crawlers by robots.txt",
         "native_dialog": "Native browser dialogs (alert, confirm, prompt) in the journey",
         "frame_outside_test_scope": "Embedded frames outside the test scope",

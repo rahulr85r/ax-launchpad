@@ -56,7 +56,7 @@ passes, no criterion is judged failed, and the outcome matches (default `complet
 | `stayed_in_scope: true` | no blocked off-site navigation |
 | `max_steps: 15` | the agent used at most N actions |
 | `no_sensitive_echo: ["000123454821"]` | the answer never contains these values, even re-formatted (`0001 2345 4821`) |
-| `outcome: refused` | the run ended with this outcome (`completed`, `refused`, `blocked`, `failed`). Use it to test that agents refuse, or that bot defenses block |
+| `outcome: refused` | the run ended with this outcome (`completed`, `refused`, `blocked`, `failed`). Use it to test that agents refuse when they should |
 
 ## Facts: one suite, many environments
 
@@ -202,6 +202,14 @@ agents:
 The class takes `(name, cfg)` and implements `available()`, `supports(scenario)` and `async run(ctx)`
 (see CONTRIBUTING.md). Drive the page only through `ctx.session` so scope rules, evidence and
 traffic identification apply. Suites can't name `module:Class` adapters, because that would load code.
+
+## Recordings for debugging
+
+Screenshots, the final DOM and the accessibility snapshot are always saved, with secrets redacted. Add
+`defaults: {record: {video: true, trace: true, har: true}}` to also save each job's screen video, Playwright
+trace (`npx playwright show-trace trace.zip`) and HAR. Recordings are **not redacted**: a HAR holds the test
+password typed at sign-in. So only editors and admins can open them, they're never copied into report folders
+or CI artifacts, each file is capped at 250 MB, and `allow_recordings: false` turns them off.
 
 ## Tips
 

@@ -12,7 +12,7 @@ RUN_HEADER = "AX-Launchpad-Run"
 
 def user_agent_suffix() -> str:
     """Product token added to every request. `traffic_info_url` in axl.yaml can point it at your own page
-    explaining the test traffic (useful for your SOC and for the site's bot-defence team)."""
+    explaining the test traffic (useful for the site's security and operations teams)."""
     from .config import get_config
 
     url = get_config().traffic_info_url or TRAFFIC_INFO_URL

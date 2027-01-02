@@ -621,16 +621,16 @@ def _check(rep: PreflightReport, c: _Client, origin: str, url: str) -> None:
     text, jsonld, meta_directives = scan_html(doc) if is_html else ("", [], [])
     challenged = resp.status_code in (401, 403, 429, 503) or any(m in text.lower()[:5000] for m in CHALLENGE_MARKERS)
     if challenged:
-        rep.add("bot_challenge", "fail", f"An identified HTTP client was blocked or challenged (HTTP {resp.status_code})",
-                ("Bot management seen: " + ", ".join(vendors) + ". ") if vendors else "",
-                fix="Decide how customer-authorised agents should be treated. Prefer verifiable agent identity "
-                    "(signed requests such as Web Bot Auth) and allowlists over blanket blocks; run `axl run` with "
-                    "computer-use agents to see what real agents meet.")
+        rep.add("bot_challenge", "fail", f"An identified agent couldn't load the start page (HTTP {resp.status_code})",
+                ("Seen on the response: " + ", ".join(vendors) + ". ") if vendors else "",
+                fix="Decide how customer-authorised agents should be treated. Verifiable agent identity (signed "
+                    "requests such as Web Bot Auth) lets you recognise them; run `axl run` with computer-use "
+                    "agents to see what real agents meet.")
     else:
         rep.add("reachable", "pass", f"Start page reachable (HTTP {resp.status_code})", final)
         if vendors:
-            rep.add("bot_management", "info", "Bot management detected: " + ", ".join(vendors),
-                    "Not blocked on this request. Agents with browser-like fingerprints may be treated differently; "
+            rep.add("bot_management", "info", "Edge service detected: " + ", ".join(vendors),
+                    "This request got through. Agents in a full browser may be treated differently; "
                     "journeys will show it.")
 
     # 2) Content without JavaScript (simple fetchers and many AI search tools don't run JS).

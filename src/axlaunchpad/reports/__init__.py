@@ -58,7 +58,7 @@ def without_recordings(job: dict) -> dict:
 CLASS_TEXT = {
     "wouldnt": "Wouldn't — the agent declined for policy or safety reasons",
     "couldnt": "Couldn't — the agent tried but failed or got it wrong",
-    "not_allowed": "Not allowed — the site blocked or challenged the agent",
+    "not_allowed": "Not allowed — the site turned the agent away",
 }
 
 

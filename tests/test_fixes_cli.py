@@ -511,6 +511,29 @@ def test_install_browser_uses_this_python_and_passes_with_deps(monkeypatch):
     assert "Chromium is ready" in res.output
 
 
+def test_server_starts_without_chromium_and_says_how_to_install(monkeypatch, capsys):
+    from axlaunchpad import cli as c
+
+    monkeypatch.setattr(c, "_chromium_path", lambda: None)
+    monkeypatch.setattr(c, "_install_chromium", lambda with_deps=False: 1)
+    c._ensure_browser(required=False)  # warns, doesn't exit
+    assert "axl install-browser" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("workers", "expected"), [("2", [False]), ("0", [])])
+def test_serve_installs_chromium_only_with_embedded_workers(monkeypatch, workers, expected):
+    import uvicorn
+
+    from axlaunchpad import cli as c
+
+    calls = []
+    monkeypatch.setattr(c, "_ensure_browser", lambda required=True: calls.append(required))
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: None)
+    res = runner.invoke(c.app, ["serve", "--no-open", "--port", "8799", "--workers", workers])
+    assert res.exit_code == 0, res.output
+    assert calls == expected
+
+
 def test_failed_browser_install_points_to_install_browser(monkeypatch, capsys):
     import typer
 

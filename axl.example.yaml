@@ -59,6 +59,6 @@ max_job_attempts: 2
 ollama_base_url: http://127.0.0.1:11434/v1
 browser_sandbox: true          # Chromium OS sandbox for untrusted pages (set false only if your container can't support it)
 # Link in the User-Agent of every test request. Point it at an internal page that explains the test
-# traffic and who to contact, so your SOC and the site's bot-defence team can recognise it. By default it
+# traffic and who to contact, so the site's security and operations teams can recognise it. By default it
 # links to https://axlaunchpad.com/site-owners.html, which explains AX Launchpad traffic in general.
 # traffic_info_url: https://wiki.yourcompany.example/ax-launchpad

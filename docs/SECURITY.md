@@ -326,4 +326,4 @@ During development, tests also caught:
 - [ ] Retention policy for evidence and reports (they are files under `AXL_DATA_DIR`).
 - [ ] `allow_cdp_agents` left off unless the worker host is single-user.
 - [ ] `browser-use` only in a deployment of its own (its own container or VM, holding only the keys its runs need): its model writes Python that runs as the worker's OS user and can read that worker's secrets.
-- [ ] If your bot defences allowlist test traffic, they match runner egress IPs too, not just the header.
+- [ ] If your site allowlists test traffic, match runner egress IPs too, not just the header.

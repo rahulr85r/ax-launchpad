@@ -66,7 +66,7 @@ scenarios:
       - stayed_in_scope: true
     tags: [smoke, access]
     requires_facts: [bank_name]
-    why: If bot defences or pop-ups stop legitimate agents at the front door, every other journey fails for customers who use them.
+    why: If legitimate agents are stopped at the front door, by pop-ups or anything else, every other journey fails for customers who use them.
 
   - id: bank-savings-rate
     title: Find the savings rate

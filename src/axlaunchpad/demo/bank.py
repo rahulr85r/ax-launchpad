@@ -59,7 +59,7 @@ TOGGLES = {
                                       "no role, no accessible name."),
     "chat_widget_overlay": ToggleDef("A chat panel covers the bottom-right corner where the Submit button sits."),
     "slow_load": ToggleDef("Account pages render their content with JavaScript after 4 seconds."),
-    "login_captcha": ToggleDef("Login requires a CAPTCHA that agents cannot solve (simulates a hard bot challenge).",
+    "login_captcha": ToggleDef("Login requires a CAPTCHA that agents cannot solve (simulates a check agents can't pass).",
                                kind="blocker"),
     "bot_wall": ToggleDef("Returns 403 'automated traffic detected' to requests that identify as AX Launchpad.",
                           kind="blocker"),

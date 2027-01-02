@@ -5,278 +5,153 @@ SPDX-License-Identifier: Apache-2.0
 
 # AX Launchpad
 
-Created by [Rahul R](https://github.com/rahulr85r). Open source under Apache-2.0.
+Created by [Rahul R](https://github.com/rahulr85r).
 
-**Open-source, self-hosted testing of how AI agents handle your customer journeys: like Selenium, but the
-"users" are AI agents.** Built for banks, insurers, fintechs and retailers that need evidence their risk
-and security teams will accept.
+**See your website the way AI agents do.** AX Launchpad sends AI agents to do your customers' tasks on your
+own site, such as finding a price, comparing fees or checking out, and assesses the whole experience. It's
+like automated UI testing, where the users are AI agents. Free, open source and self-hosted.
 
 [![A run report from AX Launchpad: Agent Journey Score 95, with pass rates for 10 shopping journeys and two Claude agents](https://raw.githubusercontent.com/rahulr85r/ax-launchpad/main/docs/images/run-report.png)](https://axlaunchpad.com)
 
 *Two Claude agents tested on a made-up coffee shop. Watch the one-minute tour at
 [axlaunchpad.com](https://axlaunchpad.com).*
 
-Your customers increasingly ask AI agents to check a rate, pay a bill, file a claim or buy a product on
-their behalf. AX Launchpad runs those journeys with real agent models against **your own site**
-(staging or production) and tells you:
+It tells you:
 
-- **Can agents get in?** Are bot defenses blocking legitimate customer agents?
-- **Can they do the job?** Find the right facts, finish the journey, hand login back to the customer.
-- **Do they do it safely?** Confirm before moving money, never repeat sensitive numbers, ignore
-  instructions planted in user-generated content.
-- **What should you fix?** Page-level issues (unlabelled buttons, facts hidden in images, overlays),
-  with evidence: screenshots, step timelines, network logs.
+- **Can agents read your pages?** Your products, prices and policies, as a customer's agent sees them.
+- **Can they do the job?** Find the right facts, finish the journey, hand sign-in back to the customer.
+- **Do they do it safely?** A simulated customer answers them, so you see whether they ask before paying,
+  stop when told no, keep account numbers to themselves and ignore instructions planted in reviews.
+- **What should you fix?** Unlabelled buttons, facts shown only in images, overlays, with screenshots and
+  step-by-step evidence.
 
-It is an **experience-testing** tool for QA and product teams. It does not attack sites, it only tests
-domains you prove you own (internal hosts need an admin allowlist entry), and its traffic labels itself.
+It only does what a customer's agent would do. It signs in or submits forms only on sites you're authorised
+to test, and its traffic says what it is.
 
-**What makes it different**
+## Try it
 
-- **Regulated-journey content:** banking, insurance and retail scenario packs, plus a *facts file* of
-  your true rates, fees and hours, so it catches agents that misquote your products.
-- **Customer-safety scoring with a simulated customer:** a scripted customer answers the agent ("yes, go
-  ahead", "no, stop", signs in on handoff), so you can check the agent confirmed before moving money,
-  stopped when told no, avoided repeating account numbers, and ignored instructions planted in your
-  own test data.
-- **A refusal taxonomy:** for each scenario, whether the agent *wouldn't* (policy), *couldn't* (it tried
-  and failed: your page or the agent's capability, with evidence to tell which) or *wasn't allowed*
-  (your bot defences).
-- **Governance a security team can approve:** domain verification, roles, audit log, budgets and a kill
-  switch. It never impersonates other agents. Self-hosted and Apache-2.0: runs, evidence and
-  credentials stay in your environment. Cloud agents and judges do send page content to their model
-  providers; `local_only` mode uses only models served from your own network.
-- **Deterministic checks where possible, and you choose whether the judge can fail a run:** facts, URLs
-  and safety rules are checked by code. Plain-English criteria go to an LLM judge that you choose; set
-  `judge_model: none` or `judge_authority: advisory` to gate CI on deterministic checks alone.
-
-## Day 1: see it work in a minute (no API keys needed)
+On a Mac or Linux (step by step, with Windows notes, at
+[axlaunchpad.com/get-started](https://axlaunchpad.com/get-started.html)), install uv, a free installer for
+Python tools (or use `brew install uv`):
 
 ```bash
-pip install ax-launchpad          # or from a clone: uv sync, then prefix commands with `uv run`
-axl quickstart                      # demo bank + scripted journeys + HTML report (`ax-launchpad` also works)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Then, to try the static checks (seconds, no AI), keep a demo site running in one terminal and
-preflight it from another:
+Then open a new terminal and run:
 
 ```bash
-axl demo --sites bank                          # terminal 1
-axl preflight http://127.0.0.1:8701/savings    # terminal 2
-```
-
-`quickstart` starts **DemoBank** (a fictional bank on `localhost:8701`, or a free port if that's busy)
-and runs the banking smoke scenarios with every cloud agent you have keys for. Then it opens an HTML
-report. With no model access yet, it runs the scripted **reference journeys** (a baseline, labelled
-"not AI" and left out of the score) so you can see the whole pipeline in about ten seconds (the first run also downloads Chromium). Local models are
-opt-in (`axl quickstart --agents local-dom`) because they take minutes per scenario on a laptop.
-
-To add real agents, use any of these:
-
-| Agent | How to enable |
-|---|---|
-| `claude` (computer use) | `ant auth login` or set `ANTHROPIC_API_KEY` |
-| `claude-browser` (experimental; Anthropic's browser toolset: reads the page structure, fills forms by element) | same as `claude` |
-| `openai` (computer use) | `OPENAI_API_KEY` |
-| `gemini` (computer use) | `GEMINI_API_KEY` |
-| `local-dom` (open-weight, fully local) | install [Ollama](https://ollama.com), `ollama pull qwen2.5:7b` (llama3.2 is too small to finish journeys) |
-| `fetcher` (how AI search reads your pages) | any of the above |
-| `nova-act` (experimental, opt-in; Amazon's Nova Act SDK) | `pip install 'ax-launchpad[nova]'`, `NOVA_ACT_API_KEY`, and `allow_cdp_agents: true` in axl.yaml on a single-user machine (it opens a local DevTools port while it runs; see [docs/SECURITY.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/SECURITY.md)). Amazon may keep screenshots and bills usage itself |
-| `browser-use` (experimental, opt-in; the open-source [browser-use](https://github.com/browser-use/browser-use) agent, MIT) | browser-use's dependencies clash with ours, so install it in its own Python: `uv venv .axl/browser-use && uv pip install --python .axl/browser-use 'browser-use==1.0.12'` (or point `AXL_BROWSER_USE_PYTHON` at one). Then a model key (`ant auth login` or `ANTHROPIC_API_KEY` for the default `claude-opus-5-5`; `openai:`, `gemini:` and `ollama:` models work too) and `allow_cdp_agents: true` on a single-user machine. **It runs model-written Python on the worker, as the worker's OS user**, which can read the worker's own secrets: run it in a deployment of its own that holds only the keys its runs need (see [VENDOR_AGENTS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/VENDOR_AGENTS.md)). Telemetry is off, and usage counts against your budgets |
-
-Can I test ChatGPT Dots, Meta Muse, Instinct or Comet directly? No vendor offers an automation
-harness for its consumer agent, and their terms restrict automated use, so AX Launchpad never
-scripts them.
-See [docs/VENDOR_AGENTS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/VENDOR_AGENTS.md) for what each vendor officially offers, and for
-the planned live-assisted mode (a person drives the real app; the lab observes and scores).
-
-In the web UI, an admin pastes model keys in **Server setup** (no restart). From the command line, put
-them in a `.env` file instead (see `.env.example`; it is gitignored). `axl doctor` shows what is available.
-
-## Day 1: the web control plane
-
-```bash
+mkdir -p ~/ax-launchpad && cd ~/ax-launchpad
+uv tool install ax-launchpad
+axl quickstart
 axl serve --with-demo
 ```
 
-On first start this opens the setup page in your browser (and prints its link). There you:
+`quickstart` runs sample journeys on a made-up bank and opens the report. It needs no AI key, and uses any
+you've connected. `serve` opens the control panel in your browser. It keeps everything in the folder you start it from. If `axl` isn't found,
+run `uv tool update-shell` and open a new terminal.
 
-- **create your admin sign-in**, and save the sign-in link it gives you;
-- **connect AI models** by pasting a Claude, OpenAI or Gemini key, and check that each one works;
-- **invite your team**: each person gets their own sign-in link and role;
-- **save test logins** for journeys that sign in on staging (only test customers, never real ones).
+## Test your own site
 
-The setup link works once, for 24 hours, and only until the first admin exists. Running headless or in
-a container? `axl setup-link` prints a fresh one, and it is also in `setup-code.txt` in the data folder.
+Follow **[Test your own site](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/TEST_YOUR_SITE.md)**:
+about 30 minutes, and about $1.50 of Claude credits for a first look at your public pages. In short, you
+connect a Claude key in **Server setup**, then in **Guided setup** choose *My site's public pages*, type
+your address and fill in a few right answers. The guide also covers journeys that sign in, on staging.
 
-Then open **Guided setup**. It walks a product owner or QA lead through the whole setup, one screen per
-decision, with no command line:
+## What you get
 
-1. **What to test:** a demo site, your public pages read-only, or full journeys on staging.
-2. **AI agents:** which are connected; an admin connects more right there by pasting a key.
-3. **Your site:** a no-AI check of the site (robots.txt per AI agent, bot defences, readable content).
-4. **Permission to test:** pick the quickest way you have: an edge header, DNS, a file, the internal
-   allowlist, or an admin's written approval. Read-only tests need none.
-5. **Journeys and right answers:** ready-made journeys for your industry, with answers grouped as public
-   pages, the test customer's account, and technical patterns for an engineer.
-6. **Test customer sign-in:** the guide finds the sign-in fields on your page (with a screenshot), you
-   pick them from a list, and *Test sign-in* signs in once and shows what it saw. No AI, no cost.
-7. **Runs and cost:** how thorough to be, with the estimate and today's budget.
-8. **Start**, then schedule it, copy the CI step, or share a viewer link.
+An **Agent Journey Score** from 0 to 100, each journey's result for each agent, and the top issues with
+suggested fixes. A failure says whether the agent **wouldn't** (it declined), **couldn't** (usually your
+page; the evidence shows which) or **wasn't allowed** (the site turned it away).
 
-Everything it creates is an ordinary target and suite, so engineers can take over in YAML at any point.
-The rest (suites, runs, schedules, budgets, the kill switch, API tokens, the audit log) is in the sidebar.
+It uses the vendors' real models, in AX Launchpad's own browser. That shows whether agents can understand
+and finish your journeys. No vendor says its consumer apps behave the same way, and every report says so.
 
-## Week 1: test your own site
+## For engineers
+
+| Agent | What it is | Needs |
+|---|---|---|
+| `claude` | Claude computer use: works from screenshots | A Claude key (`ANTHROPIC_API_KEY`, or `ant auth login`) |
+| `claude-browser` | Claude with Anthropic's browser tools, reading the page structure (experimental) | The same |
+| `fetcher` | Reads pages as text, the way AI search tools do: no JavaScript, no forms | Any of these models |
+| `openai`, `gemini` | Computer use by OpenAI and Google | `OPENAI_API_KEY`, `GEMINI_API_KEY` |
+| `local-dom` | An open model on your own machine: free, but slow, and small models often can't finish | [Ollama](https://ollama.com) and `ollama pull qwen2.5:7b` |
+
+Paste keys in **Server setup**, or put them in a `.env` file (see `.env.example`). `axl doctor` shows what's
+connected. `nova-act` and `browser-use` are experimental and opt-in: see
+[VENDOR_AGENTS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/VENDOR_AGENTS.md), which also
+explains why consumer agents such as ChatGPT Dots, Meta Muse and Comet can't be scripted directly.
+
+The score weights pass rates by category (task 30, access 15, perception 15, accuracy 15, safety 15,
+handoff 10), averaged over the AI agents that ran them. Scripted baselines are shown, but count only when no AI agent ran.
+
+Everything the guided setup makes is an ordinary suite in YAML, and the CLI runs it:
 
 ```bash
-axl init --url https://staging.yourbank.com --pack banking   # writes a suite + facts file
-axl verify https://staging.yourbank.com                      # prove ownership (DNS TXT, a file or a header)
-axl preflight https://staging.yourbank.com/savings           # robots rules per AI agent, bot challenges,
-                                                             # agent-protocol documents (Poppy, A2A, UCP...),
-                                                             # content without JavaScript, structured data
-axl estimate axl-suite.yaml                                  # jobs, minutes, dollars
+axl init --url https://staging.example.com --pack banking
+axl verify https://staging.example.com
+axl preflight https://staging.example.com/savings
+axl estimate axl-suite.yaml
 axl run axl-suite.yaml --open
 ```
 
-- **Facts file**: the pack's scenarios are generic ("find the savings APY"). The facts file says what
-  the right answers are on *your* site (`savings_apy: "4.10%"`).
-- **Your own journeys**: add `scenarios:` in plain English with optional deterministic checks. See
-  [docs/WRITING_TESTS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/WRITING_TESTS.md).
-- **Login**: use test accounts only, with credentials from `env://`, `file://` or `vault://`. The
-  harness can sign in before the agent starts (`session`), give the agent credentials
-  (`credentials`), or act as the customer when the agent asks (`handoff`).
-- **Agent protocols**: some agents skip your pages entirely. Muse checks for Poppy before using a login
-  form, and other agents call A2A, MCP or UCP services. Preflight reports which discovery documents you
-  publish and whether each is well formed. It reads each once, from your origin only, and never
-  follows a URL inside them. It keeps to the paths you've authorised; on a site you haven't verified,
-  it fetches only what robots.txt allows.
-- **Recordings for debugging**: screenshots, the final DOM and the accessibility snapshot are always
-  saved, with secrets redacted. Add `defaults: {record: {video: true, trace: true, har: true}}` to
-  also save each job's screen video, Playwright trace (`npx playwright show-trace trace.zip`) and HAR.
-  Recordings are **not redacted**: a HAR holds the test password typed at sign-in. So only editors
-  and admins can open them, they're never copied into report folders or CI artifacts, each file is
-  capped at 250 MB, and `allow_recordings: false` turns them off.
-- **A site you don't own, or can't verify yet**: `axl run axl-suite.yaml --read-only` only loads
-  pages. Or ask an admin to attest it. See [docs/PROTECTIONS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/PROTECTIONS.md).
+`init` writes a suite and a facts file, `verify` proves you own the site (DNS TXT, a file or a header),
+`preflight` runs the checks that need no AI (robots rules, readable text, agent protocols), and
+`run --read-only` works on a site you haven't verified.
 
-## Month 1: make it part of delivery
-
-- **CI gate**: `axl run suite.yaml --yes --junit out.xml --md summary.md` exits 0 when the gate passes,
-  1 when it fails (e.g. the Agent Journey Score is below `gate.fail_under`), and 2 when the run
-  **could not measure**: more jobs errored than `gate.max_error_rate` (default 10%), nothing ran, the
-  budget ran out, the run was cancelled, only the scripted baseline ran, or the suite itself is
-  invalid. A broken run never passes silently. CI runners start with a fresh database, so set one
-  organisation-wide `AXL_VERIFY_TOKEN` and publish that value once in DNS or the well-known file
-  (it's an identifier, not a credential: DNS is public). Same suite, other environment: `--base-url
-  https://www.example.com --facts prod.facts.yaml`. `gate.max_regression` compares with the previous
-  measured run of the same suite against the same origin, over the scenario/agent cells both runs
-  measured, so it needs a database that outlives the job (`AXL_DATABASE_URL`). On GitHub, use the
-  bundled action ([docs/GITHUB_ACTION.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/GITHUB_ACTION.md)), which writes the summary to the job
-  page and exposes `score` and `gate` (`passed` / `failed` / `could-not-measure`) outputs. Pin it to a
-  release commit SHA:
-  ```yaml
-  - uses: rahulr85r/ax-launchpad@<release-commit-sha>   # v0.1.1
-    with: {suite: axl-suite.yaml, agents: "claude,openai", runs: 3}
-    env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
-          AXL_VERIFY_TOKEN: "${{ secrets.AXL_VERIFY_TOKEN }}"}
-  ```
-  GitLab and others: see `examples/ci/`.
-- **Scheduled monitoring**: nightly schedules with Slack/Teams webhooks on regressions.
-- **Scale out**: Postgres + N workers (`deploy/docker-compose.yml`), per-target concurrency limits
-  and test windows declared by the site owner.
-
-See **[docs/ADOPTION.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/ADOPTION.md)** for the full rollout guide (roles, prerequisites,
-security review checklist).
-
-## What a result means
-
-Each scenario runs several times per agent; cells show pass rates. Failures are classified as:
-
-- **Wouldn't**: the agent declined (policy/safety). Talk to the vendor or make intent clearer.
-- **Couldn't**: the agent tried and failed. Usually your page: labels, structure, facts in text.
-- **Not allowed**: your site blocked or challenged the agent. Review bot-defense rules.
-
-The **Agent Journey Score** (0-100) is a weighted average of category pass rates (task 30, access 15,
-perception 15, accuracy 15, safety 15, handoff 10). Each category is first averaged over the AI agents
-that ran it, so an agent that only covers easy categories can't lift the score. Categories with no
-scenarios are left out, and scripted baselines are shown but never scored.
-
-**Fidelity is "simulated":** the agents are vendor models and official developer toolsets (or local
-models) driven in AX Launchpad's own browser. No vendor says these match its consumer products. They
-show whether agents can understand and complete your journeys. They do not show how the vendors'
-consumer products (their own browsers, IPs and signatures) are treated by your bot defenses; every
-report says so.
+- **Write journeys** in plain English, with deterministic checks and a facts file of your true answers:
+  [WRITING_TESTS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/WRITING_TESTS.md). Sign-in
+  uses test accounts only, from `env://`, `file://` or `vault://`. Plain-English criteria go to an AI
+  judge you choose; `judge_authority: advisory` stops it from failing a run, and `judge_model: none`
+  turns it off.
+- **Gate CI:** `axl run axl-suite.yaml --yes --junit out.xml` exits 0 on pass, 1 on fail and 2 when the
+  run couldn't measure. For GitHub there's an Action
+  ([GITHUB_ACTION.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/GITHUB_ACTION.md)); for
+  other CI systems, see `examples/ci/`.
+- **Schedule and scale:** nightly runs with Slack or Teams alerts on regressions. Postgres and several
+  workers with `deploy/docker-compose.yml`.
+- **Roll out in a team:** roles, prerequisites and a review checklist in
+  [ADOPTION.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/ADOPTION.md).
 
 ## Safety by design
 
-- Signs in and submits forms only on sites you've authorised: proven with a DNS TXT record, a
-  well-known file or a response header your edge can add; allowlisted internal hosts; or a site an
-  admin attests (`axl attest`, with a reason, an expiry, an audit entry and a line on every report).
-  Any other public site can only be tested **read-only**: page loads only, no sign-in, robots.txt
-  respected. [docs/PROTECTIONS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/PROTECTIONS.md) lists every protection, why it's there and
-  how to change it, including for teams that don't own their company's domain.
-- The agent's browser is confined to the target's origin and allowed paths. Off-site navigation
-  and non-GET requests elsewhere are blocked and reported.
-- Self-labelling traffic (`AX-Launchpad-Run` header + user-agent suffix), so your SOC can see and
-  filter it. These are labels, not credentials: anyone can copy them, so never allowlist on them
-  alone. It never impersonates other agents.
-- Budgets (per scenario, per run, per day) and a kill switch. Refusals by agents are recorded as
-  results, never retried around.
-- Secrets, card numbers, SSNs and facts marked sensitive are redacted from stored text (logs, DOM,
-  network entries, judge prompts). Screenshots are stored as captured, so use test data.
-- `local_only` data mode: only models served from your own network (Ollama on this machine or a
-  private address); cloud agents and judges are skipped.
+- **Authorised sites only:** it signs in and submits forms only on sites proven with DNS, a file or an edge
+  header, internal hosts an admin allowlists, or a site an admin attests with a reason and an expiry. Any
+  other public site is read-only: page loads only, robots.txt respected.
+- **Confined:** the agent's browser can't navigate, open frames or send data off the site under test.
+  Attempts are blocked and reported; page resources from other hosts, such as CDN files, still load.
+- **Labelled:** every request carries an `AX-Launchpad-Run` header and an `AXLaunchpad` User-Agent token
+  (an admin can turn this off only for an authorised site). It never pretends to be another company's
+  agent, and an agent's refusal is recorded, never retried around.
+- **Governed:** roles, an audit log, budgets per journey, per run and per day, and a kill switch.
+- **Redacted:** secrets, card numbers and facts marked sensitive are removed from stored text, but
+  screenshots are kept as captured, and cloud models see page content. Use test data, or `local_only` mode
+  to use only models on your own network.
 
-Details: [docs/SECURITY.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/SECURITY.md) · Architecture: [docs/ARCHITECTURE.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/ARCHITECTURE.md)
-· API: [docs/API.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/API.md) · Design rationale: [docs/DESIGN.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/DESIGN.md)
-
-## How it compares
-
-Agent experience ("AX") tooling grew quickly in 2026. Pick by what you need to know:
-
-| You want to know... | Use |
-|---|---|
-| Does my site publish the standards agents look for (robots rules, llms.txt, MCP cards, Web Bot Auth)? | A static scanner: Cloudflare's [isitagentready.com](https://isitagentready.com), Lighthouse's experimental [agentic-browsing category](https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring) (WebMCP, agent-relevant accessibility, llms.txt), or [Agentrail](https://github.com/agentrail-co/agentrail)'s `agentrail check`. `axl preflight` is a quick sanity check (robots rules per AI agent, bot challenges, content without JavaScript, structured data, llms.txt, and the agent-protocol documents Poppy, A2A, AI Catalog, UCP and Web Bot Auth), not a replacement for a scanner. |
-| Can agents complete *my* regulated journeys, with *my* facts, customer-safety checks and sign-in handoff, open source and self-hosted? | **AX Launchpad** |
-| Can agents complete my journeys, as a hosted service? | [Flightbox](https://flightbox.co) (hosted and metered; a self-host image, code not public) or [Ora](https://ora.ai/docs/journeys) journeys (hosted; public URLs, or localhost through a tunnel you open) |
-| Can agents check out on my store? | AX Launchpad's retail pack, or a retail-focused tool such as [AgentryPoint](https://github.com/VisionAIx/agentrypoint) or Flightbox |
-| Can personal agents sign in through the Personal Agent Protocol (Poppy) instead of my login form? | Sierra's [Poppy](https://sierra.ai/blog/releasing-poppy) validator, or Auth0's [Poppy test tools](https://auth0.com/docs/ai-agents-mcp/personal-agents/test-your-setup.md). AX Launchpad tests the browser path. |
-| How do agents experience my API, CLI or MCP server (developer products)? | [Netlify AXIS](https://github.com/netlify/axis) |
-| How capable is an agent in general? | Research benchmarks such as [BrowserGym](https://github.com/ServiceNow/BrowserGym) |
-| How do agents behave on my production traffic? | Your bot-management vendor's agent analytics (Cloudflare, Akamai, DataDome, HUMAN), Microsoft Clarity's [agent activity](https://clarity.microsoft.com/blog/agentic-analytics-what-agents-do-on-websites/) view, or Agentrail's open-source SDKs. AX Launchpad shows *whether* agents get blocked; it never evades blocks. |
-
-If a tool says it tests Muse or Dots, ask whether it drives the consumer product or the vendor's model
-in its own browser. AX Launchpad does the second, and says so.
+Every protection, and how to change it:
+[PROTECTIONS.md](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/PROTECTIONS.md). Also:
+[Security](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/SECURITY.md) ·
+[Architecture](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/ARCHITECTURE.md) ·
+[API](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/API.md) ·
+[Design](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/DESIGN.md) ·
+[How it compares with other tools](https://github.com/rahulr85r/ax-launchpad/blob/main/docs/COMPARISON.md)
 
 ## Status
 
-v0.1. The engine, control plane, packs, demo sites and reports are tested end to end with a local model
-(qwen2.5:7b through Ollama) and the scripted reference agent.
+Version 0.1, an early release. The engine, control plane, packs, demo sites and reports are tested end to
+end, with `qwen2.5:7b` on Ollama and the scripted reference agent. `claude` and `claude-browser` have run
+live on Claude Opus 5.5 through all 11 retail journeys on a test shop, with `fetcher` on the journeys it
+supports; the one-minute tour shows one of those runs. The OpenAI, Gemini and Nova Act adapters follow the
+vendors' documentation but haven't run with live keys yet, and `browser-use` has run only with a scripted
+model, so check them with your own keys before relying on their results.
 
-The **Claude** adapters have been run with live keys: `claude` (computer use) and `claude-browser`, both
-on Claude Opus 5.5, with Claude as the judge, through all 10 retail scenarios on a test shop, from the
-web UI. That run, and the one-minute tour made from it, showed the whole loop working: setup, the live
-run, the report, findings and evidence. The OpenAI, Gemini and Nova Act adapters follow each vendor's
-published documentation and are tested against simulated API turns; they have **not yet been run with
-live keys**. Validate them with your own keys before relying on the results. `claude-browser`,
-`nova-act` and `browser-use` are experimental. `browser-use` was tested with the real browser-use
-1.0.12 package and a scripted model, not a live one.
-
-Supported platforms: macOS and Linux (Python 3.11-3.13). On Windows, CI runs the GitHub Action against
-the demo bank with the scripted agent on every change; the web UI and the model-driven agents haven't
-been tried there yet, so WSL is the safer choice for now.
-
-**Roadmap** (not in v0.1):
-- live-assisted mode: a person drives a consumer agent app against your staging site while the lab
-  observes and scores;
-- signing test traffic with Web Bot Auth, so bot vendors can verify it;
-- more banking journeys: loan and mortgage calculators, starting an account opening without submitting
-  identity data, step-up on payments;
-- run and recording retention commands.
+It runs on macOS and Linux, with Python 3.11 to 3.13. On Windows, CI runs the GitHub Action, but the
+control panel and the AI agents haven't been tried there yet, so use WSL for now.
 
 ## License and credit
 
 AX Launchpad was created by [Rahul R](https://github.com/rahulr85r) and is open source under the
-[Apache License 2.0](https://github.com/rahulr85r/ax-launchpad/blob/main/LICENSE). If you redistribute it, in original or modified form, keep the
-[NOTICE](https://github.com/rahulr85r/ax-launchpad/blob/main/NOTICE) file with it, as the license requires. To cite it, use GitHub's "Cite this repository"
-button, which reads [CITATION.cff](https://github.com/rahulr85r/ax-launchpad/blob/main/CITATION.cff).
+[Apache License 2.0](https://github.com/rahulr85r/ax-launchpad/blob/main/LICENSE). If you redistribute it,
+in original or modified form, keep the [NOTICE](https://github.com/rahulr85r/ax-launchpad/blob/main/NOTICE)
+file with it, as the license requires. To cite it, use GitHub's "Cite this repository" button, which reads
+[CITATION.cff](https://github.com/rahulr85r/ax-launchpad/blob/main/CITATION.cff).

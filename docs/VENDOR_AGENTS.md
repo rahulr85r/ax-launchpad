@@ -18,14 +18,14 @@ AX Launchpad only uses paths that vendors document and permit.
 | `claude-browser` (experimental) | Claude with Anthropic's browser toolset (`browser_toolset_20260801`): accessibility tree, element refs, `find`, `form_input` | our sandboxed browser | simulated |
 | `openai` | OpenAI Responses API `computer` tool | our sandboxed browser | simulated |
 | `gemini` | Gemini computer use | our sandboxed browser | simulated |
-| `nova-act` (experimental, opt-in) | Amazon's Nova Act SDK (`pip install 'ax-launchpad[nova]'`, `allow_cdp_agents: true`) | our sandboxed browser, attached over CDP | simulated |
+| `nova-act` (experimental, opt-in) | Amazon's Nova Act SDK (`pip install 'ax-launchpad[nova]'`, `allow_cdp_agents: true`, `NOVA_ACT_API_KEY`) | our sandboxed browser, attached over CDP | simulated |
 | `browser-use` (experimental, opt-in) | the open-source browser-use agent (1.0.x, MIT): the model writes Python that drives Chrome over CDP, with any Claude, OpenAI, Gemini or Ollama model (`allow_cdp_agents: true`, its own virtualenv) | our sandboxed browser, attached over CDP | simulated |
 | `local-dom` | any open-weight model through Ollama | our sandboxed browser | simulated |
 
 "Simulated" means the vendor's own models and toolsets run in AX Launchpad's browser, under its
 scope rules. They show how well agents can understand and complete your journeys. They don't prove
 how a vendor's consumer product, with its own network, IP ranges and signatures, is treated by
-your bot defences. No vendor states that these API agents are the same as their consumer agents,
+your site. No vendor states that these API agents are the same as their consumer agents,
 and reports never claim it.
 
 ### How scope is kept for each
@@ -163,6 +163,9 @@ alongside this tool if you sell through agents.
   instead of loading your pages.
 - `axl preflight` lists which of these discovery documents your site publishes and whether each is well
   formed. MCP has no well-known path of its own, and the AI Catalog is still a v0.9 release candidate.
+  Preflight reads each document once, from your own site only, and never follows a URL inside it. It
+  keeps to the paths you've authorised; on a site you haven't verified, it fetches only what robots.txt
+  allows.
 - AX Launchpad tests the browser path. To test Poppy itself, use Sierra's validator
   (<https://personalagentprotocol.org/kit/company>) or `auth0 poppy doctor <domain>`.
 

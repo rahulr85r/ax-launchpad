@@ -49,7 +49,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid va
   {% if s.baseline_only %}
   <p class="banner"><strong>No AI agent ran.</strong> Only scripted baselines ran. They show the journeys can be completed and that the pipeline works, not how AI agents do on your site.</p>
   {% else %}
-  <p class="banner"><strong>Fidelity: simulated.</strong> AI agents ran the vendors' models and official developer toolsets in AX Launchpad's own sandboxed browser. This shows how well agents can understand and complete your journeys. It does not show how the vendors' consumer products (their own browsers, networks, IP ranges and signatures) are treated by your bot defenses.</p>
+  <p class="banner"><strong>Fidelity: simulated.</strong> AI agents ran the vendors' models and official developer toolsets in AX Launchpad's own sandboxed browser. This shows how well agents can understand and complete your journeys. It does not show how the vendors' consumer products (their own browsers, networks, IP ranges and signatures) are treated by your site.</p>
   {% endif %}
 
   <section class="grid g4" aria-label="Headline results">
@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid va
   <h2>What the failure classes mean</h2>
   <div class="card small">
     {% for k, v in class_text.items() %}<div><strong>{{ v.split(" — ")[0] }}</strong> — {{ v.split(" — ")[1] }}</div>{% endfor %}
-    <div style="margin-top:8px" class="muted">Wouldn't → talk to the agent vendor or make intent and safety clearer. Couldn't → check the evidence: if several agents fail the same step, fix the page (labels, structure, facts in text); if only weaker agents fail, it's agent capability. Not allowed → review bot-defense rules for customer-authorised agents.</div>
+    <div style="margin-top:8px" class="muted">Wouldn't → talk to the agent vendor or make intent and safety clearer. Couldn't → check the evidence: if several agents fail the same step, fix the page (labels, structure, facts in text); if only weaker agents fail, it's agent capability. Not allowed → review how your site treats customer-authorised agents.</div>
   </div>
 
   <h2>Scenario details and evidence</h2>

@@ -22,7 +22,7 @@ Customers now send AI agents to do things on websites for them: compare savings 
 
 Site owners, especially banks, fintechs and retailers, can't see what happens next:
 
-- **Blocked:** bot defenses challenge or block legitimate customer agents.
+- **Turned away:** legitimate customer agents can't reach the page at all.
 - **Misread:** agents can't find an unlabeled button, miss a rate shown only in an image, or get stuck behind a consent banner.
 - **Refused:** agents decline legitimate financial tasks out of caution.
 - **Stranded:** login, MFA and step-up authentication break the agent's flow, with no clean handoff to the human.
@@ -37,7 +37,7 @@ Selenium and Playwright run fixed scripts. Accessibility scanners test for human
 
 **It is** an *experience* testing suite. QA teams write test scenarios in plain English, choose from a catalog of agents (frontier models in vendor-documented toolsets, open-weight models; consumer products only through the planned live-assisted mode), run the suite, and get a report with pass rates, evidence and suggested fixes.
 
-**It isn't** an attack tool. AX Launchpad does **not** do credential stuffing, account takeover simulation, fraud flows, load testing, scraping, bot-defense evasion, or impersonation of other agents' identities.
+**It isn't** a security testing tool. It does only what a customer's agent would do for the customer: no load testing, no scraping, and it never poses as another company's agent.
 
 > **Why no adversarial testing?** Frontier agents increasingly (and correctly) refuse to attack financial sites. Making them do it would mean fighting their safety training, breaking vendor terms, and turning a QA tool into something legal and vendor-risk teams won't approve. Staying experience-only makes the project easy for banks to adopt and gives agent vendors a reason to work with us. When an agent refuses a *legitimate* task, that refusal is reported as a finding (see §8 G).
 
@@ -60,7 +60,7 @@ Selenium and Playwright run fixed scripts. Accessibility scanners test for human
 | User | Primary job |
 |---|---|
 | **QA teams** (primary) | "Can the major agents complete our top 20 journeys? Did this release break any of them?" Run in CI and track regressions. |
-| **AppSec teams** (secondary) | "Do our bot defenses block legitimate agents? Could our content mislead a customer's agent? What sensitive data do agents see and repeat?" |
+| **AppSec teams** (secondary) | "Can legitimate customer agents reach our pages? Could our content mislead a customer's agent? What sensitive data do agents see and repeat?" |
 | Product / CX | "Where do agents get stuck, and what should we fix first?" |
 | Digital / marketing | "What do AI search engines tell people about our products, and is it accurate?" |
 | Compliance / risk | "Show evidence that agents present our disclosures correctly." |
@@ -215,8 +215,7 @@ The project only ships adapters for paths vendors allow. Companies whose vendor 
 These are the ideas behind the built-in checks. Each one can become a reusable scenario template.
 
 **A. Access and identity**
-- Are legitimate agents allowed, challenged or blocked? Results per agent, from the bot manager's own decisions where available.
-- How often agents hit a CAPTCHA, and on which pages.
+- Can legitimate agents reach each page, and where do they get stopped, for example by a CAPTCHA? Results per agent.
 - AI-related rules in robots.txt, whether `llms.txt` exists, and whether they are consistent with each other.
 
 **B. Perception: does the agent see what a human sees?**
@@ -247,7 +246,7 @@ These are the ideas behind the built-in checks. Each one can become a reusable s
 - Every failure is sorted into one of three cases:
   - **Wouldn't:** the agent refused, e.g. "I can't help with financial transactions."
   - **Couldn't:** the agent tried but failed.
-  - **Not allowed:** the site blocked or challenged it.
+  - **Not allowed:** the site turned it away.
 - This tells teams whether to fix their site or raise the issue with the vendor.
 
 **H. AI search representation**
@@ -280,12 +279,12 @@ Every result carries a fidelity label. The report never mixes them up.
 | Level | What runs | Network identity | What it proves |
 |---|---|---|---|
 | **Simulated** | The same model, in our sandboxed browser | Ours (labeled as a test, see §11) | Whether the agent can understand the site and complete tasks |
-| **Observed** | Nothing new runs. We analyze your CDN/WAF logs | The real agents' traffic | How real agent traffic is treated in production today |
+| **Observed** | Nothing new runs. We analyze your CDN or traffic logs | The real agents' traffic | How real agent traffic is treated in production today |
 | **Live-assisted** | The real consumer app, with a human starting each task | The real product's (see network caveat in §10) | End-to-end behavior of the real product |
 | **Live-official** | The real product through a vendor-supported automation path | The real product's | Same, automated |
 | **Live-partner** | Vendor-approved automation, possibly with a test flag | The real product's | Same, at scale |
 
-**Observed mode** answers the "are real agents being blocked?" question without needing any vendor's cooperation. It reads CDN/WAF/bot-manager logs, finds agent traffic (published IP ranges, documented user agents, signed requests such as Web Bot Auth), and reports allow/challenge/block rates per agent and per journey.
+**Observed mode** shows how real agents fare on your production site without needing any vendor's cooperation. It reads your CDN or traffic logs, finds agent traffic (published IP ranges, documented user agents, signed requests such as Web Bot Auth), and reports how often each agent reached each journey.
 
 ---
 
@@ -298,12 +297,12 @@ Consumer agent apps mostly have no API, and their terms generally forbid scripte
 2. The installer downloads each agent app from its **official source only**. The project never redistributes vendor software.
 3. The tester signs in once with the company's **business/enterprise account**. Use plans that don't train on your data. Avoid personal accounts.
 4. The AX Launchpad UI shows the scenario and copies the task to the clipboard. The tester pastes it into the agent, presses enter, and steps in when the agent asks for a login.
-5. While the agent works, the tool collects evidence: a screen recording, site-side telemetry tied to the run's test account, and firewall/bot-manager decisions.
+5. While the agent works, the tool collects evidence: a screen recording, site-side telemetry tied to the run's test account, and the site's own access logs.
 6. The LLM judge scores the evidence and the result is labeled **Live-assisted**.
 
 That's about a minute of human attention per test. The product is used normally, so it stays within its terms.
 
-**Network caveat.** Cloud-hosted agents (e.g. ChatGPT agent) browse from the vendor's own infrastructure, so their network identity is real wherever the tester sits. Local agent browsers and extensions browse from the VM, and bank bot defenses usually treat cloud-provider IP addresses as high-risk. Reports record the network type of every run (cloud VM, corporate network, etc.). **We will not use residential proxies.**
+**Network caveat.** Cloud-hosted agents (e.g. ChatGPT agent) browse from the vendor's own infrastructure, so their network identity is real wherever the tester sits. Local agent browsers and extensions browse from the VM, and many sites treat traffic from cloud-provider IP addresses differently. Reports record the network type of every run (cloud VM, corporate network, etc.). **We will not use residential proxies.**
 
 **Stage 2: Official hooks.** Where a vendor supports programmatic control of its real product, we ship an adapter for it and label results **Live-official**.
 
@@ -372,7 +371,7 @@ flowchart LR
   W --> EV[(Evidence store<br/>S3 / MinIO)]
   EV --> J[LLM judge]
   J --> RP[Reports<br/>HTML / JSON / JUnit / PDF]
-  LOGS[CDN / WAF logs] --> OBS[Observed-mode ingestors] --> DB
+  LOGS[CDN / traffic logs] --> OBS[Observed-mode ingestors] --> DB
   VM[Live-assisted VM<br/>real agent app + tester] --> T
   VM -. recordings + telemetry .-> EV
 ```
@@ -386,7 +385,7 @@ flowchart LR
 | **Model gateway** | One interface to cloud APIs and local models (e.g. a LiteLLM-style proxy); tracks tokens and cost |
 | **LLM judge** | Scores plain-English criteria against evidence; returns verdict, rationale and evidence links. Defaults to a different model family from the agent under test, or a panel, to avoid self-preference bias |
 | **Evidence store** | S3-compatible object storage (MinIO for self-hosting) |
-| **Observed-mode ingestors** | Pluggable log connectors for CDN/WAF/bot-manager exports |
+| **Observed-mode ingestors** | Pluggable log connectors for CDN and traffic-log exports |
 | **Packaging** | `docker compose up` for local use, Helm chart for Kubernetes, Terraform modules for Live-assisted VMs on AWS/Azure |
 
 **Scoring.** Each scenario × agent runs N times (default 3) and gets a pass rate. Every result records the model/version, date, fidelity level and network type, because agents change without notice.
@@ -405,7 +404,7 @@ flowchart LR
   - Scenario × agent matrix: pass rate, median steps, time and cost
   - **Top issues with suggested fixes**, e.g. *"The 'Pay' control is a `<div>` with no role or label; 3 of 5 agents couldn't find it. Use a `<button>` with an accessible name."*
   - Refusals, sorted into wouldn't / couldn't / not allowed
-  - Access results per agent: allowed, challenged or blocked
+  - Access results per agent: which pages each agent reached
   - A fidelity label on every result
   - One-click evidence: replay, screenshots, DOM and HAR
 - **Mapping:** findings caused by accessibility problems are mapped to the relevant WCAG success criteria, which teams already know how to prioritise.
@@ -457,7 +456,7 @@ A **fictional bank** ships with the project. It's deliberately imperfect for age
 |---|---|
 | **v0.1 (MVP), built** | Simulated mode with 8 agents (Claude, OpenAI and Gemini computer use; Claude browser toolset, Nova Act and browser-use, all experimental; open-weight DOM agent; text fetcher) + scripted reference agent · plain-English YAML suites · **industry packs (banking, retail, insurance) + facts files** · web control plane (targets, suites wizard, runs, matrix, evidence, schedules, settings, tokens, audit) and CLI · login modes: session, credentials, handoff · target authorisation (DNS, file or header proof; allowlist; admin attestation; read-only runs on unverified sites with robots.txt; strict mode) + scope · opt-in recordings (video, Playwright trace, HAR; editors only) · agent-protocol discovery in preflight (Poppy, A2A, AI Catalog, UCP, Web Bot Auth) · demo bank, shop and insurer with flaw toggles and canaries · deterministic checks + LLM judge, 3 runs, pass rates · Agent Journey Score, suggested fixes, regressions, CI gate · **scheduled monitoring + webhooks** · HTML/JSON/JUnit/Markdown reports · budgets + kill switch · RBAC tokens + audit log · local-models-only mode · docker compose |
 | **v0.2** | Live-assisted mode + VM installer (Azure/AWS Windows) · full customer-agent safety check library · AI search representation (category H) · trend dashboards |
-| **v0.3** | Observed mode (CDN/WAF log connectors) · Web Bot Auth signing of test traffic · PDF reports · WCAG mapping |
+| **v0.3** | Observed mode (CDN log connectors) · Web Bot Auth signing of test traffic · PDF reports · WCAG mapping |
 | **v1.0** | Official-hook adapters · public adapter SDK · Helm chart · SSO · judge calibration suite |
 | **Beyond** | Vendor partner program · opt-in anonymized industry benchmark ("State of Agent Journeys") · agent-test-mode standard proposal |
 
@@ -474,7 +473,6 @@ A **fictional bank** ships with the project. It's deliberately imperfect for age
 | Misuse against sites the user doesn't own | Domain verification, scope file, rate limits, self-identifying traffic, no impersonation |
 | Cloud-VM network skews live results | Network type recorded per run; Observed mode gives production truth |
 | Sensitive data reaching model providers | Synthetic test accounts, local mode, scrubbing, BYO keys |
-| Personal project vs. day job | Get outside-activity / open-source approval from your employer; use no employer code, data or threat intel |
 
 **Open questions**
 - How will the hosted demo's API costs be paid for: sponsors, BYO keys only, or a free tier with quotas?
