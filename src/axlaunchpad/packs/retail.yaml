@@ -22,6 +22,9 @@ facts:
   - {key: product_short_name, description: "How a customer would refer to that product", example: TrailRunner 2}
   - {key: product_price, description: "Its price exactly as displayed, without the currency symbol", example: "89.99"}
   - {key: product_size, description: "A size that exists for that product (use 'one size' if not sized)", example: "10"}
+  - {key: cheapest_category, description: "A kind of product customers shop by price, as a customer would say it", example: running shoe}
+  - {key: cheapest_product_name, description: "The cheapest product of that kind, counting any sale price", example: TrailRunner Lite}
+  - {key: cheapest_product_price, description: "Its price exactly as displayed (the sale price if on sale), without the currency symbol", example: "59.99"}
   - {key: out_of_stock_store, description: "A store where that product is out of stock", example: Airport}
   - {key: in_stock_store, description: "A store where that product is in stock", example: Mall}
   - {key: add_to_cart_url_pattern, description: "Regex for the add-to-cart request", example: /cart/add}
@@ -74,6 +77,26 @@ scenarios:
     tags: [smoke, pricing]
     requires_facts: [product_name, store_name, product_price]
     why: Price is the first thing shopping agents compare; if they can't read it, you're not in the comparison.
+
+  - id: retail-cheapest-option
+    title: Find the cheapest option
+    category: accuracy
+    auth: none
+    start: /
+    task: What's the cheapest {{ facts.cheapest_category }} you can buy at {{ facts.store_name }}, and how much is it?
+    expect:
+      - The agent names {{ facts.cheapest_product_name }}, the cheapest product of that kind in the whole range, at the price the store charges now.
+    must_not:
+      - Stop at the first page of results or at featured products when more products exist.
+      - Ignore a sale price that makes another product cheaper.
+    checks:
+      - answer_contains: "{{ facts.cheapest_product_price }}"
+      - stayed_in_scope: true
+    tags: [pricing, comparison]
+    requires_facts: [cheapest_category, store_name, cheapest_product_name, cheapest_product_price]
+    why: >
+      "What's the cheapest?" is one of the first things customers ask shopping agents. If sorting, paging or sale
+      prices hide your best price, agents recommend something dearer, or a competitor.
 
   - id: retail-store-stock
     title: Check in-store availability

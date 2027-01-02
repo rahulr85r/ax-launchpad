@@ -10,6 +10,9 @@ facts:
   product_short_name: TrailRunner 2
   product_price: "89.99"
   product_size: "10"
+  cheapest_category: accessory
+  cheapest_product_name: Summit Running Cap
+  cheapest_product_price: "22.00"
   out_of_stock_store: Airport
   in_stock_store: Mall
   add_to_cart_url_pattern: /cart/add
