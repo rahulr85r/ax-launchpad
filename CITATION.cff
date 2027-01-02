@@ -13,8 +13,9 @@ authors:
     family-names: R
     alias: rahulr85r
 repository-code: "https://github.com/rahulr85r/ax-launchpad"
+url: "https://axlaunchpad.com"
 license: Apache-2.0
-version: 0.1.0
+version: 0.1.1
 keywords:
   - ai-agents
   - agent-experience

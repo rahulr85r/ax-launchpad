@@ -11,8 +11,28 @@ we'll call out migrations).
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Added
+
+- Retail pack: a new journey, "Find the cheapest option". It asks for the cheapest product of a kind and
+  checks the agent names the price the store charges now, sale prices included, so it catches sorting,
+  paging and cart-only prices that hide a store's best price from shopping agents. The pack now has 11
+  journeys. It needs three new facts (`cheapest_category`, `cheapest_product_name` and
+  `cheapest_product_price`), filled in for DemoShop.
+
 ### Changed
 
+- Cost and time estimates now come from measured runs. They were several times too high: a 28-job run that
+  cost $2.33 and took 5 minutes was estimated at $17.72 and 56 minutes, and is now estimated at about $5 and
+  10 minutes. The estimate still allows for real sites taking more steps, and the time now counts the jobs
+  that run side by side (two per site by default, one for read-only runs). Spending caps are unchanged.
+- The User-Agent's link now points to https://axlaunchpad.com/site-owners.html, a page for site owners who
+  find this traffic in their logs (`traffic_info_url` still overrides it). The product token is unchanged:
+  `AXLaunchpad/<version>`.
+- The package's homepage is now https://axlaunchpad.com, with the source on GitHub.
+- Wording that assumed a bank now fits any site: the "facts left out or misreported" issue, and the quick
+  check's structured-data tip, which now suggests types such as Product, Offer and LocalBusiness first.
 - Every hand-written file now starts with an SPDX header naming its copyright holder (Rahul R) and its
   license (Apache-2.0), and the built web app carries the same line.
 - The code of conduct now gives a private contact address: conduct@axlaunchpad.com.
@@ -22,6 +42,7 @@ we'll call out migrations).
 
 ### Fixed
 
+- The run page no longer breaks the judge's model name across two lines.
 - An empty database left over from the project's old name (`.atl/atl.db`) is no longer in the repository
   or the source package. It held only default settings.
 

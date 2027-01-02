@@ -175,7 +175,7 @@ axl run axl-suite.yaml --open
   page and exposes `score` and `gate` (`passed` / `failed` / `could-not-measure`) outputs. Pin it to a
   release commit SHA:
   ```yaml
-  - uses: rahulr85r/ax-launchpad@<release-commit-sha>   # v0.1.0
+  - uses: rahulr85r/ax-launchpad@<release-commit-sha>   # v0.1.1
     with: {suite: axl-suite.yaml, agents: "claude,openai", runs: 3}
     env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
           AXL_VERIFY_TOKEN: "${{ secrets.AXL_VERIFY_TOKEN }}"}

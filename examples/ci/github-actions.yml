@@ -44,7 +44,7 @@ jobs:
 
       - name: Agent journeys
         id: axl
-        uses: rahulr85r/ax-launchpad@v0.1.0
+        uses: rahulr85r/ax-launchpad@v0.1.1
         with:
           suite: axl/suite.yaml
           runs: 2
