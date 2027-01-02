@@ -40,7 +40,7 @@ CHECK_ISSUES: dict[str, dict[str, str]] = {
         "severity": "medium",
     },
     "answer_contains": {
-        "title": "Agents left out or misreported facts from your site (rates, fees, balances, prices)",
+        "title": "Agents left out or misreported facts from your site (such as prices, fees, rates or dates)",
         "fix": "Put key facts in plain HTML text near their labels (not images, tooltips or footnotes), and keep "
                "one canonical value per page.",
         "severity": "high",

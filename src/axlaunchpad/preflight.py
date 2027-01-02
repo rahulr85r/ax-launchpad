@@ -639,7 +639,7 @@ def _check(rep: PreflightReport, c: _Client, origin: str, url: str) -> None:
         if words < 60:
             rep.add("no_js_content", "fail", f"Almost no text without JavaScript ({words} words)",
                     "Agents that fetch pages without running JavaScript see an empty page.",
-                    fix="Server-render the key content (product names, rates, fees, hours, contact paths), "
+                    fix="Server-render the key content (product names, prices, fees, hours, contact paths), "
                         "or provide a static fallback.")
         else:
             rep.add("no_js_content", "pass", f"Page has readable text without JavaScript ({words} words)")
@@ -658,9 +658,10 @@ def _check(rep: PreflightReport, c: _Client, origin: str, url: str) -> None:
         rep.add("structured_data", "pass", "Structured data found", ", ".join(types[:12]))
     else:
         rep.add("structured_data", "warn", "No structured data (JSON-LD) on the start page",
-                "Agents then rely on page text alone for names, prices, rates and contact details.",
-                fix="Add schema.org JSON-LD for your organisation and key products "
-                    "(e.g. BankOrCreditUnion, FinancialProduct, Product/Offer, InsuranceAgency, FAQPage).")
+                "Agents then rely on page text alone for names, prices and contact details.",
+                fix="Add schema.org JSON-LD for your organisation and key products: for example Organization or "
+                    "LocalBusiness, Product with an Offer, and FAQPage (banks: BankOrCreditUnion and "
+                    "FinancialProduct; insurers: InsuranceAgency).")
 
     # 5) robots.txt per AI agent. RFC 9309: a 4xx answer means no rules; one that can't be read (5xx,
     # timeout, network error) means everything is disallowed, so it is never reported as "all allowed".
