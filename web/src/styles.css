@@ -923,6 +923,10 @@ legend {
   min-width: 0;
 }
 
+.model-name {
+  white-space: nowrap;
+}
+
 .hbar {
   display: grid;
   grid-template-columns: 150px 1fr 3rem;

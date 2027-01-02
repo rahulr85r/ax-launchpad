@@ -448,7 +448,16 @@ export default function RunDetail() {
               <dt>Scenarios</dt>
               <dd>{summary.scenarios.length}</dd>
               <dt>Judge</dt>
-              <dd>{summary.judge_models.join(", ") || "—"}</dd>
+              <dd>
+                {summary.judge_models.length
+                  ? summary.judge_models.map((m, i) => (
+                      <span key={m}>
+                        {i > 0 && ", "}
+                        <ModelRef value={m} />
+                      </span>
+                    ))
+                  : "—"}
+              </dd>
             </dl>
           </section>
         </div>
@@ -585,6 +594,19 @@ export default function RunDetail() {
           Select a cell in the matrix to open individual jobs. Journey Score: {fmtScore(run.readiness)}.
         </Alert>
       )}
+    </>
+  );
+}
+
+/** A model reference such as anthropic:claude-opus-5-5. It may wrap after the provider, never inside the model name. */
+function ModelRef({ value }: { value: string }) {
+  const at = value.indexOf(":");
+  if (at < 0) return <span className="model-name">{value}</span>;
+  return (
+    <>
+      {value.slice(0, at + 1)}
+      <wbr />
+      <span className="model-name">{value.slice(at + 1)}</span>
     </>
   );
 }
