@@ -1973,7 +1973,7 @@ function NextSteps({
   const envLines = [...keys, ...(s.path === "full" ? [s.creds.username, s.creds.password] : [])].map((k) => `    ${k}: \${{ secrets.${k} }}`);
   const ci = `# .github/workflows/agent-tests.yml (one step)${localOnes.length ? `
 # ${localOnes.join(" and ")} use a local model (Ollama): run this on a self-hosted runner that has Ollama.` : ""}
-- uses: rahulr85r/ax-launchpad@v0.1.1
+- uses: rahulr85r/ax-launchpad@v0.1.2
   with:
     suite: axl/${name}.yaml
     runs: ${s.runs}${envLines.length ? `

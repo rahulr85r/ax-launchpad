@@ -3,7 +3,7 @@
 
 """AX Launchpad: test how AI agents see, understand and complete tasks on your site."""
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 PROJECT_URL = "https://github.com/rahulr85r/ax-launchpad"
 # The User-Agent's link by default: a page for site owners who find this traffic in their logs.
 TRAFFIC_INFO_URL = "https://axlaunchpad.com/site-owners.html"

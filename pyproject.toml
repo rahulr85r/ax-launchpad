@@ -3,7 +3,7 @@
 
 [project]
 name = "ax-launchpad"
-version = "0.1.1"
+version = "0.1.2"
 description = "Open-source, self-hosted lab for testing how AI agents handle your customer journeys: access, accuracy, safety and handoff, with evidence."
 readme = "README.md"
 license = "Apache-2.0"

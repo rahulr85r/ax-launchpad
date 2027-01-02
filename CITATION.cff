@@ -15,7 +15,7 @@ authors:
 repository-code: "https://github.com/rahulr85r/ax-launchpad"
 url: "https://axlaunchpad.com"
 license: Apache-2.0
-version: 0.1.1
+version: 0.1.2
 keywords:
   - ai-agents
   - agent-experience

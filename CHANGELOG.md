@@ -11,6 +11,8 @@ we'll call out migrations).
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-01
+
 ### Added
 
 - A step-by-step guide for product, QA and digital teams: [Test your own site](docs/TEST_YOUR_SITE.md).

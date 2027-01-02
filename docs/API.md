@@ -18,7 +18,7 @@ Base path: `/api`. JSON in and out. Every endpoint except `GET /api/health` requ
 Errors: `{"detail": "<message>"}` with 400/401/403/404/409/422/429.
 
 ## Health and identity
-- `GET /api/health` → `{"status":"ok","version":"0.1.1"}` (no auth)
+- `GET /api/health` → `{"status":"ok","version":"0.1.2"}` (no auth)
 - `GET /api/me` → `{"name":"admin","role":"admin"}`
 
 ## Dashboard

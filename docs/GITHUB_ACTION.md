@@ -10,7 +10,7 @@ Markdown summary to the job summary, and fails the step when the gate fails. A c
 [examples/ci/github-actions.yml](../examples/ci/github-actions.yml).
 
 ```yaml
-- uses: rahulr85r/ax-launchpad@v0.1.1   # or pin the release's commit SHA
+- uses: rahulr85r/ax-launchpad@v0.1.2   # or pin the release's commit SHA
   id: axl
   with:
     suite: axl/suite.yaml
@@ -37,7 +37,7 @@ any other OS. It installs its own Python environment and Chromium; nothing else 
 | `base-url` | the suite's target | Run the same suite against another environment's origin. |
 | `facts` | none | Facts file for that environment; its values win over the suite's. |
 | `output-dir` | `axl-report` | Where the reports and evidence go. Earlier results in it are removed first. |
-| `package` | empty | Empty: install the action's own checkout with exactly the versions in its `uv.lock`. Or a pip requirement such as `ax-launchpad==0.1.1`, installed with every dependency constrained to that lock (so match the action's version). |
+| `package` | empty | Empty: install the action's own checkout with exactly the versions in its `uv.lock`. Or a pip requirement such as `ax-launchpad==0.1.2`, installed with every dependency constrained to that lock (so match the action's version). |
 | `python-version` | `3.13` | Python for the tool's environment (3.11-3.13). |
 | `browser-sandbox` | `auto` | Chromium's OS sandbox for the pages under test; see [The browser sandbox](#the-browser-sandbox). |
 
@@ -91,7 +91,7 @@ suite against the same site. A fresh database has none, so on a plain GitHub run
 is skipped and `axl` prints a note saying so. To keep history, either:
 
 - point `AXL_DATABASE_URL` at a shared Postgres (`postgresql+psycopg://...`; install with
-  `package: "ax-launchpad[postgres]==0.1.1"`), which also lets the control plane show CI runs; or
+  `package: "ax-launchpad[postgres]==0.1.2"`), which also lets the control plane show CI runs; or
 - cache the SQLite database file between runs:
 
   ```yaml
