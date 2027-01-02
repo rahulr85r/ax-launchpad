@@ -14,7 +14,7 @@ from sqlalchemy import func, select, update
 from .agents import UnknownAgent, agent_model_ref, build_agent, is_baseline
 from .budget import budget_info, estimate_run
 from .config import get_config
-from .db import Job, Run, SuiteRow, audit, get_setting, kill_switch_on, session, set_setting, utcnow
+from .db import Job, Run, SuiteRow, Target, audit, get_setting, kill_switch_on, session, set_setting, utcnow
 from .judge import choose_judge
 from .models import JobResult, RunSummary
 from .scoring import summarise
@@ -25,6 +25,7 @@ from .verification import (
     instructions,
     is_target_usable,
     is_unauthorised,
+    origin_of,
     scenario_writes,
     scope_for_target,
     steps_outside_scope,
@@ -126,13 +127,33 @@ def plan(suite: Suite, agents: list[str] | None = None, scenarios: list[str] | N
                             "submit forms); it will show as n/a")
     models = {a: agent_model_ref(ag) or "" for a, ag in built.items()}
     jm = choose_judge(None)
-    est = estimate_run(n_by_agent, models, judged, jm)
+    est = estimate_run(n_by_agent, models, judged, jm, parallel=_jobs_at_once(suite))
     if judged and not jm:
         from .judge import no_judge_reason
 
         warnings.append(f"{no_judge_reason()}: plain-English criteria will be marked 'unjudged'")
     return Plan(suite=suite, resolved=resolved, agents=seen, scenarios=[s.id for s in selected],
                 runs=runs or 0, estimate=est, warnings=warnings)
+
+
+def _jobs_at_once(suite: Suite) -> int:
+    """How many of a run's jobs go side by side, for the time estimate: the target's limit (2 unless its scope
+    says otherwise; 1 for a read-only run or a site not yet authorised) and, in the server, its worker slots.
+    Reads only what is stored: no network."""
+    limit = 1 if suite.target.read_only else 2
+    if not suite.target.read_only:
+        try:
+            origin = origin_of(suite.target.base_url)
+        except ValueError:
+            origin = None
+        if origin:
+            with session() as s:
+                t = s.scalar(select(Target).where(Target.origin == origin))
+                if t is not None:
+                    usable = t.verification_status in ("verified", "exempt", "allowlisted", "attested")
+                    limit = scope_for_target(t).max_concurrency if usable else 1
+    workers = get_config().server.embedded_workers
+    return max(1, min(limit, workers) if workers else limit)
 
 
 def create_run(suite: Suite, actor: str, trigger: str = "cli", agents: list[str] | None = None,

@@ -1290,3 +1290,52 @@ def test_fetcher_says_so_when_the_model_gives_neither_an_answer_nor_a_link(demob
     assert res.status == "failed" and "neither an answer nor a link" in (res.error or "")
     assert not [e for e in log.events if e.kind == "agent_message"]
     assert any(e.action == "no_reply" and "neither an answer nor a link" in (e.text or "") for e in log.events)
+
+
+def test_estimate_is_close_to_a_measured_run(axl_env):
+    """A real run (January 2027): 22 browser-agent jobs and 6 fetcher jobs on Claude Opus 5.5, all judged, two at a
+    time, cost $2.33 and took 4 min 59 s. The estimate may run high, but not by more than about three times."""
+    from axlaunchpad.budget import estimate_run
+
+    model = "anthropic:claude-opus-5-5"
+    est = estimate_run({"claude": 11, "claude-browser": 11, "fetcher": 6},
+                       {"claude": model, "claude-browser": model, "fetcher": model}, 28, model, parallel=2)
+    assert est["jobs"] == 28
+    assert 2.33 <= est["est_cost_usd"] <= 3 * 2.33
+    assert 5 <= est["est_minutes"] <= 3 * 5
+
+
+def test_estimate_divides_time_by_the_jobs_that_run_at_once(axl_env):
+    from axlaunchpad.budget import estimate_run
+
+    model = "anthropic:claude-opus-5-5"
+    one = estimate_run({"a": 8}, {"a": model}, 8, model, parallel=1)
+    two = estimate_run({"a": 8}, {"a": model}, 8, model, parallel=2)
+    assert two["est_minutes"] == one["est_minutes"] / 2 and two["est_cost_usd"] == one["est_cost_usd"]
+    # Local models share one machine: their time isn't divided.
+    local = estimate_run({"a": 4}, {"a": "ollama:qwen2.5:7b"}, 0, None, parallel=4)
+    assert local["est_minutes"] == 12.0 and local["est_cost_usd"] == 0
+
+
+def test_time_estimate_follows_the_target_and_the_workers(axl_env):
+    from axlaunchpad.config import get_config
+    from axlaunchpad.db import Target, session
+    from axlaunchpad.orchestrator import _jobs_at_once
+    from axlaunchpad.spec import parse_suite
+
+    def suite(url: str, read_only: bool = False):
+        return parse_suite(f"suite: s\ntarget: {{base_url: '{url}', read_only: {str(read_only).lower()}}}\n"
+                           "agents: [fetcher]\nscenarios: [{id: a, title: A, task: Do it, expect: [It works]}]\n")
+
+    get_config().server.embedded_workers = 8
+    assert _jobs_at_once(suite("https://new.example.com")) == 2        # default limit for a target
+    assert _jobs_at_once(suite("https://new.example.com", True)) == 1  # read-only runs go one at a time
+    with session() as s:
+        s.add(Target(name="big", base_url="https://big.example.com", origin="https://big.example.com", token="t1",
+                     verification_status="verified", scope={"max_concurrency": 4}))
+        s.add(Target(name="unproven", base_url="https://u.example.com", origin="https://u.example.com", token="t2",
+                     verification_status="failed", scope={"max_concurrency": 4}))
+    assert _jobs_at_once(suite("https://BIG.example.com")) == 4        # found by its origin
+    assert _jobs_at_once(suite("https://u.example.com")) == 1
+    get_config().server.embedded_workers = 1
+    assert _jobs_at_once(suite("https://big.example.com")) == 1

@@ -126,24 +126,37 @@ class BudgetGuard:
         return cost
 
 
+# What one job uses, for the pre-run estimate. Measured on real runs (January 2027, Claude Opus 5.5, 11 retail
+# journeys on a test shop): a browser agent's job took 4-8 steps, about 45,000 input tokens (mostly cached) and
+# 800 output tokens, $0.07-0.08 and 20-30 seconds; the judge about 4,000 in and 170 out per job. The estimate
+# allows roughly twice that, because real sites often take more steps. Spending caps, not the estimate, are what
+# stop a run that costs more.
+AGENT_JOB_TOKENS = {"input_tokens": 15_000, "output_tokens": 1_600, "cache_read": 60_000, "cache_write": 10_000}
+JUDGE_JOB_TOKENS = {"input_tokens": 6_000, "output_tokens": 400}
+AGENT_JOB_MINUTES = 0.75
+LOCAL_MODEL_JOB_MINUTES = 3.0   # local models share one machine, so these are counted one after another
+NO_MODEL_JOB_MINUTES = 0.2      # scripted baselines: seconds, no model calls
+
+
 def estimate_run(n_jobs_by_agent: dict[str, int], agent_models: dict[str, str], judged_jobs: int,
-                 judge_model: str | None) -> dict:
-    """Rough pre-run estimate. Computer-use jobs: ~15 turns with cached history."""
+                 judge_model: str | None, parallel: int = 1) -> dict:
+    """Rough pre-run estimate of cost and wall-clock time. `parallel` is how many jobs run at once."""
     total = 0.0
-    minutes = 0.0
+    job_minutes = 0.0    # jobs that can run side by side
+    local_minutes = 0.0
     for agent, n in n_jobs_by_agent.items():
         model = agent_models.get(agent, "")
-        if not model:  # scripted baselines and the plain fetcher: seconds, no model calls
-            minutes += n * 0.2
+        if not model:
+            job_minutes += n * NO_MODEL_JOB_MINUTES
             continue
         if model.startswith("ollama:"):
-            minutes += n * 3.0
+            local_minutes += n * LOCAL_MODEL_JOB_MINUTES
             continue
-        per_job = cost_of(model, 15 * 3_000, 15 * 600, cache_read=15 * 25_000, cache_write=15 * 2_000)
-        total += n * per_job
-        minutes += n * 2.0
+        total += n * cost_of(model, **AGENT_JOB_TOKENS)
+        job_minutes += n * AGENT_JOB_MINUTES
     if judge_model and not judge_model.startswith("ollama:"):
-        total += judged_jobs * cost_of(judge_model, 8_000, 800)
+        total += judged_jobs * cost_of(judge_model, **JUDGE_JOB_TOKENS)
+    minutes = job_minutes / max(1, parallel) + local_minutes
     remaining = budget_info()["remaining_usd"]
     return {
         "jobs": sum(n_jobs_by_agent.values()),
